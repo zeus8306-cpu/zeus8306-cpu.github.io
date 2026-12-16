@@ -76,6 +76,9 @@ const BANK = {
   ],
 };
 
+const VAGUE = ['세금', '고용', '매매', '임대', '복지', '예금', '주택', '펀드'];
+const AMBIG = /집|빌라|오피스텔|토지|땅|상가|세금|이자|투자/;
+
 export async function buildQuiz({ groups, now, dateStr, isoDate, outUrl }) {
   const r = rng('quiz-' + isoDate);
   const named = groups.filter(g => g.id !== 'etc' && g.list.length);
@@ -134,8 +137,12 @@ export async function buildQuiz({ groups, now, dateStr, isoDate, outUrl }) {
   const clear = [];
   for (const g of named) for (const it of g.list) {
     if (usedLinks.has(it.link)) continue;
-    const hits = groups.filter(x => x.kw.some(k => k instanceof RegExp ? k.test(it.title) : it.title.includes(k)));
-    if (hits.length === 1) clear.push({ it, g, kw: g.kw.find(k => !(k instanceof RegExp) && it.title.includes(k)) });
+    const t = it.title;
+    const hits = groups.filter(x => x.kw.some(k => k instanceof RegExp ? k.test(t) : t.includes(k)));
+    // 다른 분야 용어나 애매한 말이 섞인 제목은 빼서 정답이 둘로 보이지 않게
+    const otherTerm = Object.keys(TERMS).some(c => c !== g.id && c !== 'etc' && TERMS[c].some(w => t.includes(w)));
+    const kw = g.kw.find(k => !(k instanceof RegExp) && t.includes(k));
+    if (hits.length === 1 && !otherTerm && kw && !VAGUE.includes(kw) && !AMBIG.test(t)) clear.push({ it, g, kw });
   }
   const need = 5 - qs.length - 1;
   for (const { it, g, kw } of shuffle(clear, r).filter((c, i, a) => a.findIndex(x => x.g.id === c.g.id) === i).slice(0, Math.max(1, need))) {
