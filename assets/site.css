@@ -1,0 +1,14 @@
+/* 사이트 공통 상단 메뉴. 모든 페이지에서 함께 씀 */
+.gnb{background:#ff4a1c;color:#fff;font-family:"Noto Sans KR",system-ui,sans-serif;position:sticky;top:0;z-index:50}
+.gnb *{box-sizing:border-box}
+.gnb-in{max-width:1000px;margin:0 auto;padding:0 16px;display:flex;align-items:center;gap:18px;min-height:54px}
+.gnb-logo{color:#fff;text-decoration:none;font-weight:900;font-size:18px;letter-spacing:-.02em;white-space:nowrap;flex:none}
+.gnb nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin-left:auto}
+.gnb nav::-webkit-scrollbar{display:none}
+.gnb nav a{color:#fff;text-decoration:none;font-weight:700;font-size:15px;padding:7px 11px;white-space:nowrap;border-radius:999px}
+.gnb nav a:hover{background:rgba(255,255,255,.18)}
+.gnb nav a[aria-current]{background:#fff;color:#ff4a1c}
+@media(max-width:640px){.gnb-in{flex-wrap:wrap;gap:0;padding-top:8px}.gnb nav{margin:0 -16px;padding:4px 12px 8px;width:calc(100% + 32px)}.gnb nav a{font-size:14px;padding:6px 10px}}
+.sfoot{max-width:1000px;margin:40px auto 0;padding:20px 16px 32px;border-top:1px solid #ddd;font:14px/1.7 "Noto Sans KR",system-ui,sans-serif;color:#777}
+.sfoot a{color:inherit}
+@media(prefers-color-scheme:dark){.sfoot{border-color:#3a2e29;color:#b3a8a3}}

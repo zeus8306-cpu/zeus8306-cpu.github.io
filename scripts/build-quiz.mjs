@@ -240,9 +240,10 @@ h1{font:900 clamp(30px,6vw,44px)/1.1 "Noto Sans KR",sans-serif;margin:32px 0 8px
 .note{font-size:13px;color:var(--mut);margin:32px 0}
 footer{border-top:1px solid var(--ln);padding:20px 0 40px;font-size:14px;color:var(--mut)}
 </style>
+<link rel="stylesheet" href="/assets/site.css">
 </head>
 <body>
-<header class="top"><div class="wrap"><a href="/">생활 계산기 모음</a><small>매일 아침 새 문제</small></div></header>
+<header class="gnb"><div class="gnb-in"><a class="gnb-logo" href="/">생활 계산기 모음</a><nav><a href="/">홈</a><a href="/#calc">계산기</a><a href="/news/">경제 뉴스</a><a href="/quiz/" aria-current="page">경제 퀴즈</a><a href="/house-game/">게임</a></nav></div></header>
 <main class="wrap">
 <h1>오늘의 경제 퀴즈</h1>
 <p class="lead">${esc(dateStr)} 아침 뉴스로 만든 5문제예요. 매일 한국시간 오전 6시 30분쯤 새 문제가 나와요.</p>

@@ -189,9 +189,10 @@ li a.t:hover{text-decoration:underline}
 .note{font-size:13px;color:var(--mut);margin:32px 0}
 footer{border-top:1px solid var(--ln);padding:20px 0 40px;font-size:14px;color:var(--mut)}
 </style>
+<link rel="stylesheet" href="/assets/site.css">
 </head>
 <body>
-<header class="top"><div class="wrap"><a href="/">생활 계산기 모음</a><small>매일 아침 업데이트</small></div></header>
+<header class="gnb"><div class="gnb-in"><a class="gnb-logo" href="/">생활 계산기 모음</a><nav><a href="/">홈</a><a href="/#calc">계산기</a><a href="/news/" aria-current="page">경제 뉴스</a><a href="/quiz/">경제 퀴즈</a><a href="/house-game/">게임</a></nav></div></header>
 <main class="wrap">
 <h1>오늘의 경제·부동산 뉴스</h1>
 <p class="lead">${esc(dateStr)} ${esc(timeStr)} 기준, 지난 하루 동안 나온 경제·부동산 소식을 주제별로 모았어요. (${esc(counts)}) 제목을 누르면 언론사 원문으로 이동해요.</p>
