@@ -64,10 +64,11 @@ tr.sep td{background:var(--card);font-weight:700;text-align:left}
 .big strong{display:block;font:800 clamp(44px,7vw,76px)/1 "Sofia Sans Condensed","Noto Sans KR",sans-serif;color:var(--ac);letter-spacing:-.01em}
 .big .sm strong{font-size:clamp(28px,4vw,40px);color:var(--ink)}
 .bars{display:grid;gap:4px}
-.bar{display:grid;grid-template-columns:64px minmax(0,1fr) 84px;align-items:center;gap:8px;font-size:14px}
+.bar{display:grid;grid-template-columns:64px minmax(0,1fr) 90px;align-items:center;gap:8px;font-size:14px}
 .bar i{display:block;height:20px;background:var(--ink)}
 .bar.sp i{background:var(--ac)}
-.bar b{text-align:right;font-variant-numeric:tabular-nums}
+.bar b{text-align:right;font-variant-numeric:tabular-nums;line-height:1.2}
+.bar b small.cap{display:block;font-weight:400;font-size:12px;color:var(--mut)}
 .legend{font-size:13px;color:var(--mut);display:flex;gap:16px;flex-wrap:wrap}
 .legend span::before{content:"";display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px;background:var(--ink)}
 .legend span.a::before{background:var(--ac)}
@@ -177,7 +178,7 @@ footer p{margin:0 0 6px;opacity:.85}
       <tr><td>7개월차부터</td><td>80%</td><td>160만</td><td>160만</td><td>160만</td></tr>
     </tbody>
   </table></div>
-  <p class="note" style="margin-top:12px">모든 구간 하한액은 월 70만원이에요. 금액은 월 상한이며, 통상임금이 상한보다 적으면 통상임금(7개월차부터는 80%)만큼 받아요.</p>
+  <p class="note" style="margin-top:12px">표의 금액은 받을 수 있는 최대치(상한)예요. 실제로는 내 통상임금(7개월차부터는 80%)과 상한 중 적은 금액을 받아요. 예를 들어 통상임금이 350만원이면 6+6 4~6개월차 상한이 350·400·450만원이어도 매달 350만원을 받아요. 모든 구간 하한액은 월 70만원이에요. 금액은 월 상한이며, 통상임금이 상한보다 적으면 통상임금(7개월차부터는 80%)만큼 받아요.</p>
 </div></section>
 
 <section class="band"><div class="wrap">
@@ -230,12 +231,13 @@ function calc(wage,months,type,spouse){
     else if(m<=3){rate=1;cap=type==='single'?300:250}
     else if(m<=6){rate=1;cap=200}
     else{rate=.8;cap=160}
+    const byWage=wage*rate<cap*MAN;
     let pay=Math.min(wage*rate,cap*MAN);
     let floor=false;
     if(pay<70*MAN){pay=70*MAN;floor=true}
     pay=Math.floor(pay);
     sum+=pay;
-    rows.push({m,rate,cap,pay,sum,special,floor});
+    rows.push({m,rate,cap,pay,sum,special,floor,byWage});
   }
   return {rows,sum,sp};
 }
@@ -266,12 +268,14 @@ function render(){
   $('avg').textContent=manw(Math.round(r.sum/r.n/1000)*1000);
   $('first').textContent=manw(Math.round(r.rows[0].pay/1000)*1000);
   const max=Math.max(...r.rows.map(x=>x.pay));
-  $('bars').innerHTML=r.rows.map(x=>`<div class="bar${x.special?' sp':''}${x.child?' c2':''}"><span>${v.twin?(x.child?'둘째':'첫째')+' ':''}${x.m}${v.twin?'':'개월'}</span><i style="width:${(x.pay/max*100).toFixed(1)}%"></i><b>${manw(Math.round(x.pay/1000)*1000)}</b></div>`).join('');
+  $('bars').innerHTML=r.rows.map(x=>`<div class="bar${x.special?' sp':''}${x.child?' c2':''}"><span>${v.twin?(x.child?'둘째':'첫째')+' ':''}${x.m}${v.twin?'':'개월'}</span><i style="width:${(x.pay/max*100).toFixed(1)}%"></i><b>${manw(Math.round(x.pay/1000)*1000)}${x.byWage&&x.special&&!x.floor?`<small class="cap">상한 ${x.cap}만</small>`:''}</b></div>`).join('');
   $('legend').innerHTML=v.type==='66'&&r.sp?'<span class="a">6+6 특례 상한</span><span>일반 상한</span>':'<span>'+(v.type==='single'?'한부모 기준':'일반 기준')+'</span>';
-  $('tbl').tBodies[0].innerHTML=r.rows.map(x=>(v.twin&&x.m===1?`<tr class="sep"><td colspan="5">${x.child?'둘째':'첫째'} 아이 몫 휴직</td></tr>`:'')+`<tr><td>${x.m}개월차</td><td>${x.rate*100}%</td><td>${x.cap}만원</td><td class="${x.special?'hl':''}">${won(x.pay)}${x.floor?' (하한)':''}</td><td>${won(x.sum)}</td></tr>`).join('');
+  $('tbl').tBodies[0].innerHTML=r.rows.map(x=>(v.twin&&x.m===1?`<tr class="sep"><td colspan="5">${x.child?'둘째':'첫째'} 아이 몫 휴직</td></tr>`:'')+`<tr><td>${x.m}개월차</td><td>${x.rate*100}%</td><td>${x.cap}만원</td><td class="${x.special?'hl':''}">${won(x.pay)}${x.floor?' (하한)':x.byWage?' (통상임금 기준)':''}</td><td>${won(x.sum)}</td></tr>`).join('');
   const msgs=[];
   if(v.months>12||(v.twin&&v.months2>12))msgs.push('12개월을 넘는 기간은 부모 모두 3개월 이상 사용, 한부모, 중증장애아동 부모일 때만 받을 수 있어요.');
   if(r.rows.some(x=>x.floor))msgs.push('통상임금이 낮아 하한액 월 70만원이 적용된 달이 있어요.');
+  const lim=r.rows.filter(x=>x.special&&x.byWage&&!x.floor);
+  if(lim.length)msgs.push(`${[...new Set(lim.map(x=>x.m))].join(', ')}개월차는 6+6 상한(${[...new Set(lim.map(x=>x.cap))].join('·')}만원)이 내 통상임금(${manw(v.wage)})보다 높아서, 상한이 아니라 통상임금 100%만큼 받아요.`);
   if(v.type==='66'&&v.months>6)msgs.push('7개월차부터는 일반 기준(80%, 최대 160만원)으로 돌아가요.');
   if(v.twin)msgs.push(`첫째 몫 ${v.months}개월, 둘째 몫 ${v.months2}개월을 이어서 쓴다고 보고 계산했어요. 둘째 몫은 다시 1개월차부터 계산돼요.`);
   if(v.type==='66')msgs.push('배우자도 같은 방식으로 따로 받아요. 이 금액은 한 사람 몫이에요.');
