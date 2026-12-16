@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://zeus8306-cpu.github.io/sitemap.xml
+Sitemap: https://zeus.ai.kr/sitemap.xml
