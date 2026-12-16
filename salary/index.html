@@ -243,6 +243,7 @@ footer p{margin:0 0 6px;opacity:.85}
     <tr data-a="150000000"><td>1억 5,000만원</td><td class="hl">9,022,580원</td><td>3,477,420원</td><td>108,270,960원</td></tr>
     <tr data-a="200000000"><td>2억원</td><td class="hl">11,330,436원</td><td>5,336,230원</td><td>135,965,232원</td></tr>
   </tbody></table></div>
+  <p class="note" style="margin-top:12px">연봉별 자세한 공제 내역: <a href="/salary/3000/" style="color:inherit">3천</a> · <a href="/salary/4000/" style="color:inherit">4천</a> · <a href="/salary/5000/" style="color:inherit">5천</a> · <a href="/salary/6000/" style="color:inherit">6천</a> · <a href="/salary/7000/" style="color:inherit">7천</a> · <a href="/salary/8000/" style="color:inherit">8천</a> · <a href="/salary/10000/" style="color:inherit">1억</a> · <a href="/insurance-rates/" style="color:inherit">2026·2027 4대보험 요율표</a></p>
 </div></section>
 
 <section class="band"><div class="wrap">
@@ -368,6 +369,7 @@ $('copy').addEventListener('click',async()=>{
   setTimeout(()=>btn.textContent='결과 복사',1800);
 });
 try{const s=JSON.parse(localStorage.getItem('sal')||'null');if(s&&s.a){$('annual').value=s.a.toLocaleString('ko-KR');$('nontax').value=(s.n||0).toLocaleString('ko-KR');Object.assign(S,s.s||{})}}catch(e){}
+try{const q=+new URLSearchParams(location.search).get('a');if(q>0){$('annual').value=q.toLocaleString('ko-KR');$('nontax').value='200,000';S.sev=0;S.fam=1;S.kids=0;S.pct=100}}catch(e){}
 render();
 }
 </script>
