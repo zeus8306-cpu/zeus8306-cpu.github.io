@@ -22,8 +22,8 @@ jobs:
         run: |
           git config user.name "news-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add news/index.html sitemap.xml
+          git add news/index.html quiz/index.html sitemap.xml
           if git diff --cached --quiet; then echo "바뀐 것 없음"; exit 0; fi
-          git commit -m "오늘의 경제 뉴스 업데이트"
+          git commit -m "오늘의 경제 뉴스·퀴즈 업데이트"
           git push
           gh api -X POST repos/${{ github.repository }}/pages/builds || true

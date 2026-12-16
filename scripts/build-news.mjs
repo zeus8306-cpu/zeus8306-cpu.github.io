@@ -2,6 +2,7 @@
 // 언론사 RSS에서 제목·링크·시간만 가져와 news/index.html을 만듭니다.
 // 기사 본문이나 요약문은 가져오지 않습니다(저작권). 설명 문장은 이 스크립트가 직접 씁니다.
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import { buildQuiz } from './build-quiz.mjs';
 
 const FEEDS = [
   ['연합뉴스', 'https://www.yna.co.kr/rss/economy.xml'],
@@ -102,6 +103,7 @@ if (items.length < 5) {
 const groups = CATS.map(c => ({ ...c, list: [] }));
 for (const it of items) {
   const g = groups.find(c => c.kw.some(k => k instanceof RegExp ? k.test(it.title) : it.title.includes(k))) || groups.at(-1);
+  g.total = (g.total || 0) + 1;
   if (g.list.length < MAX_PER_CAT) g.list.push(it);
 }
 const shown = groups.filter(g => g.list.length);
@@ -187,6 +189,7 @@ footer{border-top:1px solid var(--ln);padding:20px 0 40px;font-size:14px;color:v
 <main class="wrap">
 <h1>오늘의 경제·부동산 뉴스</h1>
 <p class="lead">${esc(dateStr)} ${esc(timeStr)} 기준, 지난 하루 동안 나온 경제·부동산 소식을 주제별로 모았어요. (${esc(counts)}) 제목을 누르면 언론사 원문으로 이동해요.</p>
+<p class="sum"><b>🧠 오늘 뉴스로 만든 경제 퀴즈 5문제</b>, 1분이면 풀어요. <a class="cta" href="/quiz/">오늘의 경제 퀴즈 풀기 →</a></p>
 <nav class="jump">${shown.map(g => `<a href="#${g.id}">${esc(g.name)}</a>`).join('')}</nav>
 ${shown.map(g => `<section id="${g.id}">
 <h2>${esc(g.name)} <span>${g.list.length}</span></h2>
@@ -197,7 +200,7 @@ ${g.list.map(itemHTML).join('\n')}
 </section>`).join('\n')}
 <p class="note">마지막 업데이트: ${esc(dateStr)} ${esc(timeStr)} (한국시간). 기사 제목과 링크는 각 언론사 RSS에서 가져왔으며 기사 저작권은 해당 언론사에 있습니다. 주제별 설명은 이 사이트가 직접 작성한 것으로, 투자·법률 조언이 아닙니다.</p>
 </main>
-<footer><div class="wrap"><a href="/">생활 계산기 모음</a> · <a href="/salary/">연봉 실수령액 계산기</a> · <a href="/parental-leave/">육아휴직 급여 계산기</a> · <a href="/about/">사이트 소개</a> · <a href="/privacy/">개인정보처리방침</a></div></footer>
+<footer><div class="wrap"><a href="/">생활 계산기 모음</a> · <a href="/quiz/">오늘의 경제 퀴즈</a> · <a href="/salary/">연봉 실수령액 계산기</a> · <a href="/parental-leave/">육아휴직 급여 계산기</a> · <a href="/about/">사이트 소개</a> · <a href="/privacy/">개인정보처리방침</a></div></footer>
 </body>
 </html>
 `;
@@ -206,5 +209,6 @@ await mkdir(new URL('../news/', import.meta.url), { recursive: true });
 await writeFile(new URL('../news/index.html', import.meta.url), html);
 const smPath = new URL('../sitemap.xml', import.meta.url);
 const sm = await readFile(smPath, 'utf8');
-await writeFile(smPath, sm.replace(/(<loc>https:\/\/zeus\.ai\.kr\/news\/<\/loc><lastmod>)[^<]*/, `$1${isoDate}`));
+await buildQuiz({ groups, now, dateStr, isoDate, outUrl: new URL('../quiz/index.html', import.meta.url) });
+await writeFile(smPath, sm.replace(/(<loc>https:\/\/zeus\.ai\.kr\/(?:news|quiz)\/<\/loc><lastmod>)[^<]*/g, `$1${isoDate}`));
 console.log(`완료: ${items.length}건 중 ${shown.reduce((n, g) => n + g.list.length, 0)}건 표시 (${counts})`);
