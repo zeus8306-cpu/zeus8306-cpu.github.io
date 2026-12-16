@@ -1,7 +1,7 @@
 // 오늘의 경제·부동산 뉴스 페이지 생성기
 // 언론사 RSS에서 제목·링크·시간만 가져와 news/index.html을 만듭니다.
 // 기사 본문이나 요약문은 가져오지 않습니다(저작권). 설명 문장은 이 스크립트가 직접 씁니다.
-import { readFile, writeFile } from 'node:fs/promises';
+import { readFile, writeFile, mkdir } from 'node:fs/promises';
 
 const FEEDS = [
   ['연합뉴스', 'https://www.yna.co.kr/rss/economy.xml'],
@@ -10,7 +10,6 @@ const FEEDS = [
   ['한국경제', 'https://www.hankyung.com/feed/finance'],
   ['매일경제', 'https://www.mk.co.kr/rss/30100041/'],
   ['매일경제', 'https://www.mk.co.kr/rss/50300009/'],
-  ['정책브리핑', 'https://www.korea.kr/rss/policy.xml'],
   ['구글뉴스', 'https://news.google.com/rss/search?q=%EB%B6%80%EB%8F%99%EC%82%B0+OR+%EC%B2%AD%EC%95%BD+OR+%EA%B8%88%EB%A6%AC+when:1d&hl=ko&gl=KR&ceid=KR:ko'],
   ['구글뉴스', 'https://news.google.com/rss/search?q=%EC%9C%A1%EC%95%84%ED%9C%B4%EC%A7%81+OR+%EC%97%B0%EB%B4%89+OR+%EC%B5%9C%EC%A0%80%EC%9E%84%EA%B8%88+OR+%EA%B5%AD%EB%AF%BC%EC%97%B0%EA%B8%88+when:1d&hl=ko&gl=KR&ceid=KR:ko'],
 ];
@@ -198,6 +197,7 @@ ${g.list.map(itemHTML).join('\n')}
 </html>
 `;
 
+await mkdir(new URL('../news/', import.meta.url), { recursive: true });
 await writeFile(new URL('../news/index.html', import.meta.url), html);
 const smPath = new URL('../sitemap.xml', import.meta.url);
 const sm = await readFile(smPath, 'utf8');
