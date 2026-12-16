@@ -138,7 +138,7 @@ footer p{margin:0 0 6px;opacity:.85}
       </div>
       <div id="spouseBox" hidden>
         <label for="spouse">배우자 육아휴직 기간 <span class="rangeval" id="spouseV">6</span>개월</label>
-        <input id="spouse" type="range" min="1" max="6" value="6">
+        <input id="spouse" type="range" min="0" max="6" value="6">
         <div class="hint">특례 상한은 두 사람 중 짧게 쓴 기간만큼(최대 6개월)만 적용돼요. 자녀가 생후 18개월 이내여야 해요.</div>
       </div>
     </form>
@@ -276,9 +276,10 @@ function render(){
   if(r.rows.some(x=>x.floor))msgs.push('통상임금이 낮아 하한액 월 70만원이 적용된 달이 있어요.');
   const lim=r.rows.filter(x=>x.special&&x.byWage&&!x.floor);
   if(lim.length)msgs.push(`${[...new Set(lim.map(x=>x.m))].join(', ')}개월차는 6+6 상한(${[...new Set(lim.map(x=>x.cap))].join('·')}만원)이 내 통상임금(${manw(v.wage)})보다 높아서, 상한이 아니라 통상임금 100%만큼 받아요.`);
-  if(v.type==='66'&&v.months>6)msgs.push('7개월차부터는 일반 기준(80%, 최대 160만원)으로 돌아가요.');
+  if(v.type==='66'&&v.spouse&&v.months>6)msgs.push('7개월차부터는 일반 기준(80%, 최대 160만원)으로 돌아가요.');
   if(v.twin)msgs.push(`첫째 몫 ${v.months}개월, 둘째 몫 ${v.months2}개월을 이어서 쓴다고 보고 계산했어요. 둘째 몫은 다시 1개월차부터 계산돼요.`);
-  if(v.type==='66')msgs.push('배우자도 같은 방식으로 따로 받아요. 이 금액은 한 사람 몫이에요.');
+  if(v.type==='66'&&!v.spouse)msgs.push('배우자가 육아휴직을 쓰지 않으면 6+6 특례가 적용되지 않아 일반 기준으로 계산했어요.');
+  else if(v.type==='66')msgs.push('배우자도 같은 방식으로 따로 받아요. 이 금액은 한 사람 몫이에요.');
   $('msg').textContent=msgs.join(' ');
   try{localStorage.setItem('plc',JSON.stringify(v))}catch(e){}
   S.last={v,r};
