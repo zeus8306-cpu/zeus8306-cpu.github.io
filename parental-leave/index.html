@@ -53,6 +53,7 @@ input[type=range]{width:100%;accent-color:var(--ac);height:44px}
 .quick{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .quick button{font:inherit;font-size:14px;padding:6px 12px;min-height:36px;border:1px solid var(--ln);background:var(--card);color:var(--ink);cursor:pointer}
 #spouseBox[hidden],#twinBox[hidden]{display:none}
+.mx{font-weight:400;color:var(--mut);font-size:14px}
 .chk{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;margin:0}
 .chk input{width:22px;height:22px;accent-color:var(--ac);margin:0}
 .bar.c2 span{color:var(--ac)}
@@ -117,9 +118,9 @@ footer p{margin:0 0 6px;opacity:.85}
         </div>
       </div>
       <div>
-        <label for="months"><span id="m1L">휴직 기간</span> <span class="rangeval" id="monthsV">12</span>개월</label>
+        <label for="months"><span id="m1L">휴직 기간</span> <span class="rangeval" id="monthsV">12</span>개월 <small class="mx">(최대 18개월)</small></label>
         <input id="months" type="range" min="1" max="18" value="12">
-        <div class="quick" id="quickM"><button type="button" data-m="3">3개월</button><button type="button" data-m="6">6개월</button><button type="button" data-m="12">1년</button><button type="button" data-m="18">1년 6개월</button></div>
+        <div class="quick" id="quickM" data-for="months"><button type="button" data-m="3">3개월</button><button type="button" data-m="6">6개월</button><button type="button" data-m="12">1년</button><button type="button" data-m="18">1년 6개월</button></div>
         <div class="hint">12개월을 넘겨 최대 18개월까지 쓰려면 부모가 각각 3개월 이상 쓰거나, 한부모·중증장애아동 부모여야 해요.</div>
       </div>
       <div>
@@ -127,8 +128,10 @@ footer p{margin:0 0 6px;opacity:.85}
         <div class="hint">쌍둥이라고 한 달 급여가 2배가 되지는 않아요. 아이마다 육아휴직을 따로 쓸 수 있어서 쓸 수 있는 기간이 2배로 늘어나요. 첫째 몫이 끝난 뒤 둘째 몫을 이어서 쓰면 월 급여는 같고 받는 기간이 길어져 총액이 늘어나요.</div>
       </div>
       <div id="twinBox" hidden>
-        <label for="months2">둘째 아이 몫 휴직 기간 <span class="rangeval" id="months2V">12</span>개월</label>
+        <label for="months2">둘째 아이 몫 휴직 기간 <span class="rangeval" id="months2V">12</span>개월 <small class="mx">(최대 18개월)</small></label>
         <input id="months2" type="range" min="1" max="18" value="12">
+        <div class="quick" data-for="months2"><button type="button" data-m="3">3개월</button><button type="button" data-m="6">6개월</button><button type="button" data-m="12">1년</button><button type="button" data-m="18">1년 6개월</button></div>
+        <div class="hint">둘째 몫도 첫째와 똑같이 1~18개월 중에서 고를 수 있어요. 12개월을 넘기는 조건도 같아요.</div>
       </div>
       <div id="spouseBox" hidden>
         <label for="spouse">배우자 육아휴직 기간 <span class="rangeval" id="spouseV">6</span>개월</label>
@@ -280,7 +283,7 @@ $('spouse').addEventListener('input',render);
 $('months2').addEventListener('input',render);
 $('twin').addEventListener('change',render);
 document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>{S.type=b.dataset.t;render()}));
-$('quickM').addEventListener('click',e=>{const m=e.target.dataset.m;if(m){$('months').value=m;render()}});
+document.querySelectorAll('.quick[data-for]').forEach(q=>q.addEventListener('click',e=>{const m=e.target.dataset.m;if(m){$(q.dataset.for).value=m;render()}}));
 $('f').addEventListener('submit',e=>e.preventDefault());
 $('copy').addEventListener('click',async()=>{
   if(!S.last)return;const {v,r}=S.last;
