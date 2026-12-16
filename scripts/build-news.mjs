@@ -36,17 +36,20 @@ const ITEM_LINKS = [
   [['연봉', '월급', '실수령', '최저임금', '소득세', '국민연금', '건강보험료', '4대보험', '연말정산'], '/salary/', '실수령액 계산'],
   [['육아휴직', '육아 휴직', '출산휴가', '부모급여', '6+6'], '/parental-leave/', '육아휴직 급여 계산'],
 ];
+// 스포츠·연예 연봉 기사 등 빼기
+const SKIP = ['KBO', 'FA ', '구단', '야구', '축구', '농구', '배구', '골프', '리그', '연봉킹', '선수', '감독', '연예', '칼럼]', '[표]'];
 const MAX_PER_CAT = 10;
 const MAX_AGE_H = 36;
 
 const ENT = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', middot: '·', hellip: '…', lsquo: '‘', rsquo: '’', ldquo: '“', rdquo: '”' };
-const decode = s => s
+const decode1 = s => s
   .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
   .replace(/<[^>]+>/g, '')
   .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16)))
   .replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(+d))
   .replace(/&([a-z]+);/gi, (m, n) => ENT[n.toLowerCase()] ?? m)
   .replace(/\s+/g, ' ').trim();
+const decode = s => { let a = s, b; do { b = a; a = decode1(b); } while (a !== b); return a; };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const tag = (xml, t) => { const m = xml.match(new RegExp(`<${t}[^>]*>([\\s\\S]*?)</${t}>`, 'i')); return m ? decode(m[1]) : ''; };
 
@@ -68,7 +71,7 @@ async function fetchFeed([src, url]) {
         title = title.replace(/\s+-\s+[^-]+$/, '');
       }
       if (!title || !/^https?:\/\//.test(link)) continue;
-      out.push({ title, link, when: isNaN(when) ? new Date() : when, source });
+      out.push({ g: src === '구글뉴스' ? 1 : 0, title, link, when: isNaN(when) ? new Date() : when, source });
     }
     console.log(`${src} ${url} → ${out.length}건`);
     return out;
@@ -84,7 +87,9 @@ const fmtKST = (d, opt) => new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Se
 const now = new Date();
 const all = (await Promise.all(FEEDS.map(fetchFeed))).flat()
   .filter(x => now - x.when < MAX_AGE_H * 3600e3 && x.when - now < 3600e3)
-  .sort((a, b) => b.when - a.when);
+  .filter(x => !SKIP.some(k => x.title.includes(k)))
+  // 언론사 RSS 기사를 먼저, 구글뉴스 검색 결과는 뒤로
+  .sort((a, b) => (a.g - b.g) || (b.when - a.when));
 
 const seen = new Set();
 const items = all.filter(x => { const k = norm(x.title); if (seen.has(k)) return false; seen.add(k); return true; });
