@@ -150,6 +150,12 @@ const html = `<!DOCTYPE html>
 <meta property="og:description" content="금리, 청약, 월급, 육아휴직 소식을 매일 아침 한눈에.">
 <meta property="og:url" content="https://zeus.ai.kr/news/">
 <meta property="og:type" content="website">
+<meta property="og:image" content="https://zeus.ai.kr/og/news.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:site_name" content="생활 계산기 모음">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="google-adsense-account" content="ca-pub-1412272023846411">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1412272023846411" crossorigin="anonymous"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
