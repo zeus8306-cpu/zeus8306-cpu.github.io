@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>내 집 마련 시뮬레이터 | 나는 몇 살에 서울 아파트를 살까?</title>
+<link rel="canonical" href="https://zeus.ai.kr/house-game/">
+<meta name="description" content="연봉, 저축률, 투자 성향을 정하고 1년씩 인생을 넘겨 보세요. 집값과 금리가 랜덤으로 움직이고 승진, 결혼, 코인, 청약 당첨 같은 사건이 터져요. 몇 살에 서울 아파트를 살 수 있는지 그래프로 확인하고 결과 카드를 친구에게 공유하세요.">
+<meta property="og:title" content="내 집 마련 시뮬레이터 | 나는 몇 살에 서울 아파트를 살까?">
+<meta property="og:description" content="연봉과 저축률만 정하면 랜덤 인생이 시작돼요. 친구보다 빨리 집을 살 수 있을까요?">
+<meta property="og:url" content="https://zeus.ai.kr/house-game/">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@800&family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#120d0b);--ink:light-dark(#111,#f4ece8);--mut:light-dark(#5d5d5d,#b3a8a3);--ac:light-dark(#ff4a1c,#ff6a42);--ln:light-dark(#e4e4e4,#3a2e29);--soft:light-dark(#fff3ef,#231713);--card:light-dark(#fafafa,#1b1310);--c1:light-dark(#e8431a,#f2603a);--c2:light-dark(#2a6fdb,#5b8ff0);--good:light-dark(#0f7b3f,#4cc27e)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+a{color:var(--ac)}
+.wrap{max-width:1100px;margin:0 auto;padding:0 20px}
+header.top{background:var(--ac);color:#fff}
+header.top .wrap{display:flex;justify-content:space-between;align-items:center;padding-block:14px;font-weight:700}
+header.top a{color:#fff;text-decoration:none}
+h1{font:900 clamp(30px,5vw,50px)/1.1 "Noto Sans KR",sans-serif;margin:0 0 10px;letter-spacing:-.02em}
+h2{font:900 clamp(22px,3vw,30px)/1.2 "Noto Sans KR",sans-serif;margin:0 0 14px}
+.lead{color:var(--mut);margin:0 0 24px;max-width:40em}
+.num{font-family:"Sofia Sans Condensed","Noto Sans KR",sans-serif;font-weight:800}
+.intro{padding-block:32px 16px}
+.friend{background:var(--ink);color:var(--bg);padding:14px 18px;margin-bottom:20px;font-weight:700}
+.friend[hidden]{display:none}
+.setup{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 28px;border:2px solid var(--ink);padding:24px}
+.setup .full{grid-column:1/-1}
+label,.lbl{display:block;font-weight:700;margin-bottom:6px}
+.hint{font-size:13px;color:var(--mut);margin-top:4px}
+input[type=text],input[type=number]{width:100%;font:inherit;font-size:19px;padding:10px 12px;border:2px solid var(--ink);border-radius:0;background:var(--bg);color:var(--ink);min-height:50px}
+input[type=range]{width:100%;accent-color:var(--ac)}
+input:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.unit{position:relative}.unit span{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--mut)}
+.unit input{padding-right:54px}
+.seg{display:grid;grid-template-columns:repeat(var(--n,2),minmax(0,1fr));border:2px solid var(--ink)}
+.seg button{font:inherit;font-weight:700;font-size:14px;padding:8px 4px;min-height:52px;border:0;background:var(--bg);color:var(--ink);cursor:pointer;line-height:1.25}
+.seg button small{display:block;font-weight:400;font-size:12px;color:var(--mut)}
+.seg button+button{border-left:2px solid var(--ink)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.seg button[aria-pressed=true] small{color:inherit;opacity:.8}
+.big-btn{font:inherit;font-size:20px;font-weight:900;padding:16px 24px;border:2px solid var(--ink);background:var(--ac);color:#fff;cursor:pointer;width:100%}
+.big-btn:disabled{background:var(--ln);color:var(--mut);cursor:not-allowed}
+.btn{font:inherit;font-weight:700;padding:10px 16px;min-height:48px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+.btn.pri{background:var(--ink);color:var(--bg)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+#game[hidden],#result[hidden],#setupBox[hidden]{display:none}
+.hud{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:2px solid var(--ink);margin-top:8px}
+.hud div{padding:12px 14px}
+.hud div+div{border-left:2px solid var(--ink)}
+.hud p{margin:0;font-size:13px;color:var(--mut)}
+.hud strong{display:block;font:800 clamp(22px,3.4vw,32px)/1.1 "Sofia Sans Condensed","Noto Sans KR",sans-serif}
+.prog{margin:18px 0 6px;display:flex;justify-content:space-between;font-weight:700;font-size:15px;gap:12px;flex-wrap:wrap}
+.bar{height:22px;background:var(--ln);position:relative}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--ac);transition:width .4s}
+.bar.ok i{background:var(--good)}
+.sub{font-size:13px;color:var(--mut);margin-top:6px}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+.controls .grow{flex:1 1 180px}
+.mini{display:flex;flex-wrap:wrap;gap:16px;align-items:end;font-size:14px;margin-bottom:12px}
+.mini select{font:inherit;padding:8px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);min-height:44px}
+.cols{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:24px;align-items:start}
+.chartbox{border:2px solid var(--ink);padding:14px;position:relative}
+.legend{font-size:13px;color:var(--mut);display:flex;gap:6px 16px;flex-wrap:wrap;margin-bottom:6px}
+.legend span::before{content:"";display:inline-block;width:14px;height:3px;margin-right:6px;vertical-align:4px;background:var(--c)}
+.legend span.dash::before{background:repeating-linear-gradient(90deg,var(--c) 0 4px,transparent 4px 7px)}
+svg text{font-family:"Noto Sans KR",sans-serif}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;padding:8px 10px;line-height:1.5;white-space:nowrap;display:none;z-index:2}
+.log{border:2px solid var(--ink);max-height:430px;overflow:auto;padding:0;margin:0;list-style:none}
+.log li{padding:10px 14px;border-bottom:1px solid var(--ln);font-size:15px}
+.log li b{display:inline-block;min-width:3.2em;color:var(--mut);font-weight:700}
+.log li.hot{background:var(--soft)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:20px;z-index:10}
+.modal[hidden]{display:none}
+.modal .box{background:var(--bg);border:3px solid var(--ink);max-width:460px;width:100%;padding:24px}
+.modal .box p{font-size:18px;font-weight:700;margin:0 0 18px}
+.modal .box .opts{display:grid;gap:10px}
+.rcard{background:var(--ac);color:#fff;padding:28px;border:2px solid var(--ink)}
+.rcard .badge{display:inline-block;background:#fff;color:#111;font-weight:900;padding:4px 12px;font-size:15px}
+.rcard .age{font:800 clamp(64px,12vw,120px)/1 "Sofia Sans Condensed","Noto Sans KR",sans-serif;margin:14px 0 4px}
+.rcard .what{font-size:clamp(20px,3vw,26px);font-weight:900;margin:0 0 14px}
+.rcard dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0}
+.rcard dt{font-size:13px;opacity:.85}
+.rcard dd{margin:0;font:800 24px/1.1 "Sofia Sans Condensed","Noto Sans KR",sans-serif}
+.rank{border:2px solid var(--ink);padding:18px;margin-top:16px}
+.rank strong{color:var(--ac)}
+.share{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;font-weight:700;z-index:20}
+.toast[hidden]{display:none}
+section.band{border-top:1px solid var(--ln);padding-block:36px;margin-top:36px}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:20px}
+.rules h3{margin:0 0 6px;font-size:17px}
+.rules p{margin:0;color:var(--mut);font-size:15px}
+details{margin-top:10px;font-size:14px}
+details table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+details th,details td{padding:6px 8px;border-bottom:1px solid var(--ln);text-align:right}
+details th:first-child,details td:first-child{text-align:left}
+footer{background:var(--ink);color:var(--bg);padding-block:28px;font-size:14px;margin-top:40px}
+footer p{margin:0 0 6px;opacity:.85}
+footer a{color:inherit}
+@media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){.setup{grid-template-columns:minmax(0,1fr);padding:16px}.hud{grid-template-columns:repeat(2,minmax(0,1fr))}.hud div:nth-child(3){border-left:0}.hud div:nth-child(n+3){border-top:2px solid var(--ink)}.rcard dl{grid-template-columns:repeat(2,minmax(0,1fr))}.seg button{font-size:13px}}
+</style>
+<meta name="google-adsense-account" content="ca-pub-1412272023846411">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1412272023846411" crossorigin="anonymous"></script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a href="/">생활 계산기 모음</a><small>게임</small></div></header>
+
+<main class="wrap">
+<div class="intro">
+  <div class="friend" id="friend" hidden></div>
+  <h1>내 집 마련 시뮬레이터</h1>
+  <p class="lead">연봉과 저축률을 정하고 1년씩 인생을 넘겨 보세요. 집값과 금리는 매년 랜덤으로 움직이고, 승진·결혼·코인·청약 당첨 같은 사건이 터져요. 나는 몇 살에 집을 살 수 있을까요?</p>
+</div>
+
+<!-- 1. 설정 -->
+<form class="setup" id="setupBox" onsubmit="return false">
+  <div>
+    <label for="nick">닉네임</label>
+    <input type="text" id="nick" maxlength="10" placeholder="예: 찰스">
+    <div class="hint">결과 카드에 들어가요. 비워 둬도 돼요.</div>
+  </div>
+  <div>
+    <label for="age">지금 나이</label>
+    <div class="unit"><input type="number" id="age" min="20" max="45" value="28" inputmode="numeric"><span>세</span></div>
+  </div>
+  <div>
+    <label for="sal">연봉 (세전)</label>
+    <div class="unit"><input type="number" id="sal" min="1500" max="50000" step="100" value="4000" inputmode="numeric"><span>만원</span></div>
+    <div class="hint">실수령액은 <a href="/salary/">연봉 실수령액 계산기</a> 기준으로 대략 계산해요.</div>
+  </div>
+  <div>
+    <label for="cash">지금까지 모은 돈</label>
+    <div class="unit"><input type="number" id="cash" min="0" max="500000" step="100" value="3000" inputmode="numeric"><span>만원</span></div>
+    <div class="hint">전세 보증금도 내 돈이면 넣어요.</div>
+  </div>
+  <div class="full">
+    <label for="save">저축률 <span id="saveV" class="num">40%</span></label>
+    <input type="range" id="save" min="10" max="80" step="5" value="40">
+    <div class="hint">실수령액 중 얼마를 모을지. 높을수록 빨리 모이지만 인생이 팍팍해요.</div>
+  </div>
+  <div class="full">
+    <span class="lbl" id="invL">투자 성향</span>
+    <div class="seg" style="--n:4" role="group" aria-labelledby="invL" id="invSeg">
+      <button type="button" data-v="safe" aria-pressed="false">예금 🏦<small>안전, 금리만큼</small></button>
+      <button type="button" data-v="mix" aria-pressed="true">반반 ⚖️<small>예금 + 주식</small></button>
+      <button type="button" data-v="stock" aria-pressed="false">주식 📈<small>지수 올인</small></button>
+      <button type="button" data-v="coin" aria-pressed="false">코인 🚀<small>인생 한 방</small></button>
+    </div>
+  </div>
+  <div class="full">
+    <span class="lbl" id="tgL">목표 아파트 (84㎡, 게임용 대략 시세)</span>
+    <div class="seg" style="--n:5" role="group" aria-labelledby="tgL" id="tgSeg"></div>
+  </div>
+  <div class="full"><button type="button" class="big-btn" id="start">인생 시작하기 ▶</button></div>
+</form>
+
+<!-- 2. 게임 -->
+<section id="game" hidden>
+  <div class="hud">
+    <div><p>나이</p><strong id="hAge">28세</strong></div>
+    <div><p>연봉</p><strong id="hSal">-</strong></div>
+    <div><p>내 자산</p><strong id="hCash">-</strong></div>
+    <div><p>기준금리 · 주담대</p><strong id="hRate">-</strong></div>
+  </div>
+  <div class="prog"><span id="pLbl">목표</span><span id="pPct" class="num">0%</span></div>
+  <div class="bar" id="bar"><i id="barI" style="width:0"></i></div>
+  <div class="sub" id="pSub"></div>
+
+  <div class="controls">
+    <button type="button" class="btn pri grow" id="next">1년 보내기 ⏭</button>
+    <button type="button" class="btn" id="next5">5년 빨리감기 ⏩</button>
+    <button type="button" class="big-btn" id="buy" style="flex:1 1 220px;width:auto" disabled>🏠 집 사기!</button>
+  </div>
+  <div class="mini">
+    <label>저축률 <select id="gSave"></select></label>
+    <label>투자 <select id="gInv"><option value="safe">예금</option><option value="mix">반반</option><option value="stock">주식</option><option value="coin">코인</option></select></label>
+    <label>목표 <select id="gTg"></select></label>
+  </div>
+
+  <div class="cols">
+    <div class="chartbox">
+      <div class="legend"><span style="--c:var(--c1)">목표 집값</span><span style="--c:var(--c2)">내 구매력 (자산 + 대출 한도)</span><span class="dash" style="--c:var(--mut)">내 자산</span></div>
+      <div id="chart"></div>
+      <div class="tip" id="tip"></div>
+      <details><summary>표로 보기</summary><div style="overflow-x:auto"><table id="tbl"><thead><tr><th>나이</th><th>집값</th><th>구매력</th><th>자산</th></tr></thead><tbody></tbody></table></div></details>
+    </div>
+    <ol class="log" id="log" aria-live="polite"></ol>
+  </div>
+</section>
+
+<!-- 3. 결과 -->
+<section id="result" hidden>
+  <div class="rcard" id="rcard"></div>
+  <div class="rank" id="rank"></div>
+  <div class="share">
+    <button type="button" class="btn pri" id="shShare">친구에게 공유하기</button>
+    <button type="button" class="btn" id="shImg">결과 카드 이미지 저장</button>
+    <button type="button" class="btn" id="again">다시 하기 🔁</button>
+  </div>
+  <div class="chartbox" style="margin-top:20px">
+    <div class="legend"><span style="--c:var(--c1)">목표 집값</span><span style="--c:var(--c2)">내 구매력</span><span class="dash" style="--c:var(--mut)">내 자산</span></div>
+    <div id="chart2" style="max-width:760px"></div>
+  </div>
+</section>
+
+<div class="modal" id="modal" hidden><div class="box" role="dialog" aria-modal="true" aria-labelledby="mQ"><p id="mQ"></p><div class="opts" id="mOpts"></div></div></div>
+<div class="toast" id="toast" hidden></div>
+
+<section class="band">
+  <h2>게임 규칙과 기준</h2>
+  <div class="rules">
+    <div><h3>🏠 집값</h3><p>2026년 말 시세를 대략 반영해 시작해요. 매년 평균 3% 오르지만 해마다 크게 흔들리고, 금리가 오르면 집값이 눌려요. 강남은 더 크게 출렁여요.</p></div>
+    <div><h3>💸 금리</h3><p>기준금리 3.25%, 주담대 약 5%에서 시작해요. 매년 0.25~0.5%p씩 오르내리고, 너무 높거나 낮으면 보통 수준으로 돌아가려 해요.</p></div>
+    <div><h3>🏦 대출 한도</h3><p>2026년 규제를 단순화했어요. 생애최초 LTV 70%, 집값 15억 이하 6억·25억 이하 4억·그 이상 2억 한도(한도와 기준 금액은 매년 물가만큼 올라요), DSR 40%(스트레스 금리 +1.5%p, 30년 상환) 중 가장 작은 금액이에요.</p></div>
+    <div><h3>🎯 집을 살 수 있는 조건</h3><p>내 자산 + 대출 한도가 집값의 103%(취득세·중개비 포함)를 넘으면 "집 사기" 버튼이 켜져요. 60세에 은퇴하고 65세가 되면 게임이 끝나요.</p></div>
+    <div><h3>🎲 랜덤 사건</h3><p>승진, 이직, 성과급, 구조조정, 결혼, 출산, 코인, 청약 당첨, 전세 사기, 불장과 한파 등 20가지 사건이 무작위로 일어나요.</p></div>
+    <div><h3>📊 운 순위</h3><p>게임이 끝나면 같은 조건으로 인생을 500번 더 돌려서, 내 결과가 상위 몇 %인지 알려 줘요.</p></div>
+  </div>
+  <p class="hint" style="margin-top:20px">재미로 만든 게임이에요. 실제 대출 가능 금액과 집값은 은행 상담과 실거래가를 확인하세요. 내 월급이 정확히 얼마인지 궁금하면 <a href="/salary/">연봉 실수령액 계산기</a>, 아이가 생기면 <a href="/parental-leave/">육아휴직 급여 계산기</a>, 금리·부동산 소식은 <a href="/news/">오늘의 경제 뉴스</a>에서 볼 수 있어요.</p>
+</section>
+</main>
+
+<footer><div class="wrap">
+  <p>내 집 마련 시뮬레이터는 랜덤 요소가 있는 게임이며 투자 권유나 실제 대출 심사 결과가 아니에요.</p>
+  <p><a href="/">계산기 모음</a> · <a href="/salary/">연봉 실수령액 계산기</a> · <a href="/parental-leave/">육아휴직 급여 계산기</a> · <a href="/about/">사이트 소개</a> · <a href="/privacy/">개인정보처리방침</a></p>
+</div></footer>
+
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)};
+
+/* ---------- 데이터 ---------- */
+var TARGETS=[
+  {id:"gn",name:"강남 3구 아파트",short:"강남",price:300000,vol:1.3},
+  {id:"mys",name:"마용성 아파트",short:"마용성",price:200000,vol:1.2},
+  {id:"seoul",name:"서울 평균 아파트",short:"서울 평균",price:140000,vol:1},
+  {id:"ndg",name:"노도강 아파트",short:"노도강",price:80000,vol:1.1},
+  {id:"gg",name:"경기 신도시 아파트",short:"경기 신도시",price:70000,vol:1}
+];
+var INV={
+  safe:{name:"예금",ret:function(s,r){return (s.base+0.5)/100}},
+  mix:{name:"반반",ret:function(s,r){return 0.5*(s.base+0.5)/100+0.5*(0.07+0.17*r.n())}},
+  stock:{name:"주식",ret:function(s,r){return 0.075+0.18*r.n()}},
+  coin:{name:"코인",ret:function(s,r){return Math.max(-0.85,0.1+0.7*r.n())}}
+};
+function tg(id){for(var i=0;i<TARGETS.length;i++)if(TARGETS[i].id===id)return TARGETS[i];return TARGETS[2]}
+
+/* ---------- 랜덤 ---------- */
+function RNG(){
+  return {
+    u:Math.random,
+    n:function(){var u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)},
+    p:function(x){return Math.random()<x}
+  };
+}
+var R=RNG();
+
+/* ---------- 계산 ---------- */
+function netRatio(sal){return Math.max(0.68,0.905-0.0000125*sal)}
+function mortRate(s){return s.base+1.75}
+function loanMax(s,price){
+  if(s.age>=60)return 0;
+  var ltv=Math.min(0.8,Math.max(0.4,0.7+s.reg*0.1));
+  var k=s.cpi||1,cap=price<=150000*k?60000:price<=250000*k?40000:20000;
+  cap=Math.max(10000,cap+s.reg*20000)*k+(s.babyLoan>0?10000:0);
+  var sr=(mortRate(s)+1.5)/1200,n=360;
+  var dsr=(s.salary*0.4/12)*(1-Math.pow(1+sr,-n))/sr;
+  return Math.max(0,Math.min(price*ltv,cap,dsr));
+}
+function power(s){return Math.max(0,s.cash)+loanMax(s,s.prices[s.target])}
+function needed(s){return s.prices[s.target]*1.03}
+function canBuy(s){return power(s)>=needed(s)}
+function monthlyPay(s){
+  var loan=Math.max(0,needed(s)-Math.max(0,s.cash));
+  loan=Math.min(loan,loanMax(s,s.prices[s.target]));
+  var r=mortRate(s)/1200,n=360;
+  return loan*r/(1-Math.pow(1+r,-n));
+}
+
+/* ---------- 사건 ---------- */
+// 각 사건: w(가중치), ok(조건), run(s,rng) -> 문자열, 또는 choice
+var EVENTS=[
+  {w:8,ok:function(s){return s.age<55&&s.salary>0},run:function(s){s.salary*=1.12;return "🎉 승진! 연봉이 12% 올랐어요."}},
+  {w:5,ok:function(s){return s.age<50&&s.salary>0},run:function(s){s.salary*=1.2;return "💼 이직 성공! 연봉이 20% 뛰었어요."}},
+  {w:8,ok:function(s){return s.salary>0},run:function(s){var b=s.salary*0.15;s.cash+=b;return "💰 성과급 "+won(b)+" 들어왔어요."}},
+  {w:4,ok:function(s){return s.age>30&&s.salary>0},run:function(s){var l=s.salary*0.3;s.cash-=l;s.salary*=0.95;return "😱 회사 구조조정으로 반년 쉬었어요. 생활비로 "+won(l)+" 썼어요."}},
+  {w:2,ok:function(s){return !s.f.parents},run:function(s){s.f.parents=1;s.cash+=3000;return "👵 부모님이 3,000만원 보태 주셨어요. 효도할게요!"}},
+  {w:4,ok:function(s){return s.salary>0},run:function(s){s.cash+=1500;return "✍️ 부업 대박! 1,500만원 벌었어요."}},
+  {w:4,ok:function(){return true},run:function(s){s.cash-=800;return "🏥 갑작스런 병원비로 800만원 나갔어요."}},
+  {w:3,ok:function(){return true},run:function(s){s.cash+=5;return "🍀 로또 4등! 5만원… 기분만 좋아요."}},
+  {w:5,ok:function(){return true},run:function(s){s.cash-=500;return "🚚 집주인이 전세 연장을 거절했어요. 이사비와 중개비로 500만원."}},
+  {w:1.5,ok:function(s){return !s.f.fraud&&s.cash>5000},run:function(s){s.f.fraud=1;s.cash-=5000;s.bad++;return "🏚️ 전세 사기를 당했어요… 5,000만원을 잃었어요."}},
+  {w:4,ok:function(){return true},run:function(s){mulPrices(s,1.12);return "🔥 부동산 불장! 집값이 12% 더 뛰었어요."}},
+  {w:3,ok:function(){return true},run:function(s){mulPrices(s,0.88);return "🧊 부동산 한파! 집값이 12% 내렸어요. 기회일까요?"}},
+  {w:3,ok:function(s){return s.base<5.5},run:function(s){s.base+=0.75;return "⚡ 물가 쇼크! 기준금리가 0.75%p 올랐어요."}},
+  {w:3,ok:function(s){return s.base>1.25},run:function(s){s.base-=0.75;return "🕊️ 경기 부양! 기준금리가 0.75%p 내렸어요."}},
+  {w:3,ok:function(s){return s.reg>-2},run:function(s){s.reg--;return "🔒 대출 규제 강화! 대출 한도가 줄었어요."}},
+  {w:3,ok:function(s){return s.reg<1},run:function(s){s.reg++;return "🔓 대출 규제 완화! 대출 한도가 늘었어요."}},
+  {w:7,ok:function(s){return s.f.married&&!s.f.baby&&s.age<45},run:function(s){s.f.baby=1;s.saveRate=Math.max(5,s.saveRate-8);s.babyLoan=5;s.happy+=2;return "👶 아기가 태어났어요! 저축률은 8%p 줄지만, 5년간 출산 특례로 대출 한도 +1억."}},
+  {w:9,ok:function(s){return !s.f.married&&!s.f.single&&s.age>=27&&s.age<=40},choice:{
+    marry:true,
+    q:"💍 결혼 이야기가 나왔어요! 맞벌이면 소득이 크게 늘지만, 결혼 비용 3,000만원이 들어요.",
+    opts:[
+      {t:"결혼한다 💒",run:function(s){s.f.married=1;s.cash-=3000;s.salary*=1.75;s.happy+=2;return "💒 결혼했어요! 맞벌이로 가구 연봉이 늘었어요."}},
+      {t:"아직은 혼자가 좋아",run:function(s){s.f.single=1;return "🧍 당분간 혼자 살기로 했어요."}}
+    ]}},
+  {w:5,ok:function(s){return s.cash>1000},choice:{
+    q:"📱 친구가 \"이 코인 무조건 간다\"며 1,000만원 넣으래요.",
+    opts:[
+      {t:"넣는다 🚀",run:function(s,r){s.cash-=1000;if(r.p(0.35)){s.cash+=5000;s.coinWin++;return "🚀 코인이 5배! 1,000만원이 5,000만원이 됐어요.";}s.cash+=100;s.bad++;return "📉 코인이 -90%… 1,000만원이 100만원이 됐어요.";}},
+      {t:"거절한다",run:function(){return "🙅 친구의 코인 추천을 거절했어요."}}
+    ]}},
+  {w:5,ok:function(s){return s.cash>7000&&!s.f.car},choice:{
+    q:"🚗 외제차를 시승했는데 너무 좋아요. 7,000만원이에요.",
+    opts:[
+      {t:"산다! 인생은 한 번",run:function(s){s.f.car=1;s.cash-=7000;s.happy+=1;return "🚗 외제차를 샀어요. 출근길이 즐거워요."}},
+      {t:"참는다",run:function(){return "🚌 오늘도 대중교통으로 출근해요."}}
+    ]}},
+  {w:4,ok:function(s){return s.cash>1200&&!s.f.trip},choice:{
+    q:"✈️ 한 달 유럽 여행을 떠날까요? 1,200만원 들어요.",
+    opts:[
+      {t:"간다 🌍",run:function(s){s.f.trip=1;s.cash-=1200;s.happy+=1;return "🌍 유럽 여행 다녀왔어요. 사진이 3,000장."}},
+      {t:"집부터 사고 갈래요",run:function(){return "🧳 여행은 집 사고 나서!"}}
+    ]}},
+  {w:1.6,ok:function(s){return s.age>=30&&!s.f.lotto},choice:{
+    lotto:true,
+    q:"🎰 청약 당첨!! 목표 지역 새 아파트를 시세의 70%에 살 기회예요. 계약금과 중도금으로 분양가의 30%가 필요해요.",
+    opts:[
+      {t:"계약한다 ✍️",run:function(s){var p=s.prices[s.target]*0.7;s.f.lotto=1;if(s.cash>=p*0.3){s.won="lotto";s.cash-=p*0.3;s.boughtPrice=p;return "🎰 청약 당첨으로 계약했어요! 내 집 마련 성공!";}return "😭 계약금이 모자라 청약을 포기했어요…";}},
+      {t:"포기한다",run:function(s){s.f.lotto=1;return "😶 청약 당첨을 포기했어요."}}
+    ]}}
+];
+function mulPrices(s,m){for(var k in s.prices)s.prices[k]*=m}
+function pickEvent(s,r){
+  var list=EVENTS.filter(function(e){return e.ok(s)});
+  var tot=list.reduce(function(a,e){return a+e.w},0),x=r.u()*tot;
+  for(var i=0;i<list.length;i++){x-=list[i].w;if(x<=0)return list[i]}
+  return list[list.length-1];
+}
+
+/* ---------- 상태와 1년 진행 ---------- */
+function newState(o){
+  var prices={};TARGETS.forEach(function(t){prices[t.id]=t.price});
+  return {age:o.age,startAge:o.age,salary:o.salary,cash:o.cash,saveRate:o.save,inv:o.inv,target:o.target,
+    base:3.25,prevG:0.02,prices:prices,reg:0,babyLoan:0,happy:0,bad:0,coinWin:0,f:{},won:null,hist:[],log:[]};
+}
+function snap(s){s.hist.push({age:s.age,price:s.prices[s.target],power:power(s),cash:s.cash})}
+// 1년 진행. 선택 사건이 나오면 반환해서 멈춤
+function step(s,r){
+  s.age++;
+  // 금리
+  var opts=[-0.5,-0.25,-0.25,0,0,0,0.25,0.25,0.5];
+  var d=opts[Math.floor(r.u()*opts.length)];
+  d+=Math.round((2.75-s.base)*0.2/0.25)*0.25;
+  s.base=Math.min(6,Math.max(0.5,s.base+d));
+  // 집값
+  var g=0.03+0.3*(s.prevG-0.03)+0.07*r.n()-0.04*d;
+  g=Math.max(-0.2,Math.min(0.3,g));s.prevG=g;
+  TARGETS.forEach(function(t){s.prices[t.id]*=1+0.03+(g-0.03)*t.vol});
+  // 투자 수익
+  var ret=INV[s.inv].ret(s,r);
+  if(s.cash>0)s.cash*=1+ret;
+  // 월급
+  if(s.age>=60&&s.salary>0){s.salary=0;s.log.push([s.age,"👴 정년퇴직했어요. 이제 월급이 없어요.",1]);}
+  if(s.salary>0){
+    var raise=s.age<50?0.03+Math.max(0,45-s.age)*0.002:0.005;
+    s.salary*=1+raise+0.01*r.n();
+    s.cash+=s.salary*netRatio(s.salary)*s.saveRate/100;
+  }
+  if(s.babyLoan>0)s.babyLoan--;
+  s.cpi=(s.cpi||1)*1.025;
+  var msg=null;
+  if(Math.abs(g)>=0.1)msg=g>0?"📈 집값이 "+Math.round(g*100)+"% 올랐어요.":"📉 집값이 "+Math.round(-g*100)+"% 내렸어요.";
+  if(s.inv!=="safe"&&Math.abs(ret)>=0.3)msg=(msg?msg+" ":"")+(ret>0?"🤑 "+INV[s.inv].name+" 수익률 +"+Math.round(ret*100)+"%!":"😵 "+INV[s.inv].name+" 수익률 "+Math.round(ret*100)+"%…");
+  if(msg)s.log.push([s.age,msg]);
+  // 사건
+  if(r.p(0.62)){
+    var e=pickEvent(s,r);
+    if(e.choice)return e.choice;
+    s.log.push([s.age,e.run(s,r),1]);
+  }
+  return null;
+}
+
+/* ---------- 자동 시뮬레이션 (운 순위용) ---------- */
+function autoRun(o){
+  var r=RNG(),s=newState(o);
+  if(canBuy(s))return s.age;
+  while(s.age<65){
+    var c=step(s,r);
+    if(c){var opt=c.lotto||(c.marry&&r.p(0.6))?c.opts[0]:c.opts[1];opt.run(s,r);if(s.won)return s.age;}
+    if(canBuy(s))return s.age;
+  }
+  return null;
+}
+
+/* ---------- 표시 ---------- */
+function won(m){
+  var neg=m<0;m=Math.abs(m);var t;
+  if(m>=10000){var e=Math.floor(m/10000),rest=Math.round((m-e*10000)/100)*100;if(rest>=10000){e++;rest=0}t=e+"억"+(rest?" "+rest.toLocaleString("ko-KR")+"만":"")}
+  else t=Math.round(m).toLocaleString("ko-KR")+"만";
+  return (neg?"-":"")+t+"원";
+}
+function eok(m){return (m/10000).toFixed(m>=100000?0:1).replace(/\.0$/,"")+"억"}
+
+var cfg={inv:"mix",target:"seoul"},S=null,pending=null,shownAfford=false;
+
+// 설정 화면
+$("tgSeg").innerHTML=TARGETS.map(function(t){return '<button type="button" data-v="'+t.id+'" aria-pressed="'+(t.id===cfg.target)+'">'+t.short+'<small>'+eok(t.price)+'</small></button>'}).join("");
+function segBind(id,key){$(id).addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;cfg[key]=b.dataset.v;[].forEach.call(this.children,function(x){x.setAttribute("aria-pressed",x===b)})})}
+segBind("invSeg","inv");segBind("tgSeg","target");
+$("save").oninput=function(){$("saveV").textContent=this.value+"%"};
+var sv="";for(var i=5;i<=80;i+=5)sv+='<option value="'+i+'">'+i+'%</option>';$("gSave").innerHTML=sv;
+$("gTg").innerHTML=TARGETS.map(function(t){return '<option value="'+t.id+'">'+t.short+'</option>'}).join("");
+
+function num(id,min,max,def){var v=parseFloat($(id).value);if(!isFinite(v))v=def;return Math.min(max,Math.max(min,v))}
+$("start").onclick=function(){
+  cfg.age=Math.round(num("age",20,45,28));cfg.salary=num("sal",1000,50000,4000);cfg.cash=num("cash",0,500000,3000);cfg.save=num("save",10,80,40);cfg.nick=$("nick").value.trim().slice(0,10);
+  S=newState(cfg);snap(S);shownAfford=false;
+  S.log.push([S.age,"🐣 "+(cfg.nick?cfg.nick+"의 ":"")+"내 집 마련 여정 시작! 목표는 "+tg(S.target).name+"이에요.",1]);
+  $("setupBox").hidden=true;$("result").hidden=true;$("game").hidden=false;
+  $("gSave").value=S.saveRate;$("gInv").value=S.inv;$("gTg").value=S.target;
+  render();$("game").scrollIntoView({behavior:"smooth"});
+};
+$("gSave").onchange=function(){S.saveRate=+this.value;S.log.push([S.age,"🔧 저축률을 "+this.value+"%로 바꿨어요."]);render()};
+$("gInv").onchange=function(){S.inv=this.value;S.log.push([S.age,"🔧 투자 성향을 "+INV[this.value].name+"(으)로 바꿨어요."]);render()};
+$("gTg").onchange=function(){S.target=this.value;S.log.push([S.age,"🎯 목표를 "+tg(this.value).name+"(으)로 바꿨어요."]);S.hist[S.hist.length-1]={age:S.age,price:S.prices[S.target],power:power(S),cash:S.cash};shownAfford=false;render()};
+
+function advance(n){
+  for(var i=0;i<n;i++){
+    if(S.age>=65)break;
+    var c=step(S,R);
+    if(c){snap(S);render();ask(c);return;}
+    snap(S);
+    if(canBuy(S)&&!shownAfford){shownAfford=true;S.log.push([S.age,"🎯 드디어 "+tg(S.target).short+" 아파트를 살 수 있어요! 지금 살까요, 더 기다릴까요?",1]);render();return;}
+    if(!canBuy(S))shownAfford=false;
+  }
+  render();
+  if(S.age>=65)finish(false);
+}
+$("next").onclick=function(){advance(1)};
+$("next5").onclick=function(){advance(5)};
+$("buy").onclick=function(){if(canBuy(S)){S.won="buy";S.boughtPrice=S.prices[S.target];finish(true)}};
+
+function ask(c){
+  $("mQ").textContent=c.q;
+  $("mOpts").innerHTML="";
+  c.opts.forEach(function(o,i){
+    var b=document.createElement("button");b.type="button";b.className="btn"+(i===0?" pri":"");b.textContent=o.t;
+    b.onclick=function(){$("modal").hidden=true;S.log.push([S.age,o.run(S,R),1]);S.hist[S.hist.length-1]={age:S.age,price:S.prices[S.target],power:power(S),cash:S.cash};if(S.won){render();finish(true);return}render();if(S.age>=65)finish(false)};
+    $("mOpts").appendChild(b);
+  });
+  $("modal").hidden=false;$("mOpts").firstChild.focus();
+}
+
+function render(){
+  var s=S,p=s.prices[s.target],pw=power(s),need=needed(s),ok=pw>=need;
+  $("hAge").textContent=s.age+"세";
+  $("hSal").textContent=s.salary>0?won(s.salary):"은퇴";
+  $("hCash").textContent=won(s.cash);
+  $("hRate").textContent=s.base.toFixed(2)+"% · "+mortRate(s).toFixed(1)+"%";
+  $("pLbl").textContent="🎯 "+tg(s.target).name+" "+won(p);
+  var pct=Math.min(100,pw/need*100);
+  $("pPct").textContent=Math.floor(pct)+"%";
+  $("barI").style.width=pct+"%";$("bar").classList.toggle("ok",ok);
+  $("pSub").textContent="구매력 "+won(pw)+" = 자산 "+won(Math.max(0,s.cash))+" + 대출 한도 "+won(loanMax(s,p))+(ok?" · 살 수 있어요!":" · "+won(need-pw)+" 부족");
+  $("buy").disabled=!ok;
+  $("next").disabled=$("next5").disabled=s.age>=65;
+  $("log").innerHTML=s.log.slice().reverse().map(function(l){return '<li'+(l[2]?' class="hot"':'')+'><b>'+l[0]+'세</b> '+esc(l[1])+'</li>'}).join("");
+  drawChart($("chart"),s.hist,true);
+  $("tbl").tBodies[0].innerHTML=s.hist.map(function(h){return "<tr><td>"+h.age+"세</td><td>"+won(h.price)+"</td><td>"+won(h.power)+"</td><td>"+won(h.cash)+"</td></tr>"}).join("");
+}
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+
+/* ---------- 차트 ---------- */
+function drawChart(el,h,hover){
+  var W=640,H=300,L=46,Rr=66,T=14,B=30;
+  var a0=h[0].age,a1=Math.max(h[h.length-1].age,a0+5);
+  var max=0;h.forEach(function(d){max=Math.max(max,d.price,d.power,d.cash)});
+  var step=niceStep(max/4),top=Math.ceil(max*1.05/step)*step||step;
+  var x=function(a){return L+(a-a0)/(a1-a0)*(W-L-Rr)},y=function(v){return T+(1-Math.max(0,v)/top)*(H-T-B)};
+  var g="";
+  for(var v=0;v<=top+1e-6;v+=step){g+='<line x1="'+L+'" x2="'+(W-Rr)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="var(--ln)" stroke-width="1"/><text x="'+(L-8)+'" y="'+(y(v)+4)+'" text-anchor="end" font-size="12" fill="var(--mut)">'+(v===0?"0":eok(v))+'</text>'}
+  var xs=Math.max(1,Math.ceil((a1-a0)/8));
+  for(var a=a0;a<=a1;a+=xs)g+='<text x="'+x(a)+'" y="'+(H-8)+'" text-anchor="middle" font-size="12" fill="var(--mut)">'+a+'세</text>';
+  function path(k){return h.map(function(d,i){return (i?"L":"M")+x(d.age).toFixed(1)+","+y(d[k]).toFixed(1)}).join("")}
+  g+='<path d="'+path("cash")+'" fill="none" stroke="var(--mut)" stroke-width="1.5" stroke-dasharray="4 3"/>';
+  g+='<path d="'+path("price")+'" fill="none" stroke="var(--c1)" stroke-width="2.5" stroke-linejoin="round"/>';
+  g+='<path d="'+path("power")+'" fill="none" stroke="var(--c2)" stroke-width="2.5" stroke-linejoin="round"/>';
+  var last=h[h.length-1],yp=y(last.price),yw=y(last.power);
+  if(Math.abs(yp-yw)<16){if(yp<yw){yp-=8;yw+=8}else{yp+=8;yw-=8}}
+  g+='<circle cx="'+x(last.age)+'" cy="'+y(last.price)+'" r="4" fill="var(--c1)" stroke="var(--bg)" stroke-width="2"/><circle cx="'+x(last.age)+'" cy="'+y(last.power)+'" r="4" fill="var(--c2)" stroke="var(--bg)" stroke-width="2"/>';
+  g+='<text x="'+(x(last.age)+8)+'" y="'+(yp+4)+'" font-size="12" font-weight="700" fill="var(--ink)">집값</text><text x="'+(x(last.age)+8)+'" y="'+(yw+4)+'" font-size="12" font-weight="700" fill="var(--ink)">구매력</text>';
+  g+='<line id="xh" x1="0" x2="0" y1="'+T+'" y2="'+(H-B)+'" stroke="var(--ink)" stroke-width="1" visibility="hidden"/>';
+  el.innerHTML='<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="나이별 목표 집값과 내 구매력 그래프">'+g+'</svg>';
+  if(!hover)return;
+  var svg=el.firstChild,tip=$("tip"),xh=svg.querySelector("#xh");
+  svg.onpointermove=function(ev){
+    var rc=svg.getBoundingClientRect(),px=(ev.clientX-rc.left)/rc.width*W;
+    var best=h[0];h.forEach(function(d){if(Math.abs(x(d.age)-px)<Math.abs(x(best.age)-px))best=d});
+    xh.setAttribute("x1",x(best.age));xh.setAttribute("x2",x(best.age));xh.setAttribute("visibility","visible");
+    tip.innerHTML="<b>"+best.age+"세</b><br>집값 "+won(best.price)+"<br>구매력 "+won(best.power)+"<br>자산 "+won(best.cash);
+    tip.style.display="block";
+    var bx=el.getBoundingClientRect(),pb=el.parentNode.getBoundingClientRect();
+    var left=ev.clientX-pb.left+14;if(left+tip.offsetWidth>pb.width)left=ev.clientX-pb.left-tip.offsetWidth-14;
+    tip.style.left=left+"px";tip.style.top=(bx.top-pb.top+20)+"px";
+  };
+  svg.onpointerleave=function(){tip.style.display="none";xh.setAttribute("visibility","hidden")};
+}
+function niceStep(v){var p=Math.pow(10,Math.floor(Math.log10(v||1))),n=v/p;return (n<=1?1:n<=2?2:n<=5?5:10)*p}
+
+/* ---------- 결과 ---------- */
+var RES=null;
+function titleOf(s,ok){
+  if(s.won==="lotto")return "청약 로또의 주인공";
+  if(!ok)return s.happy>=3?"집은 없어도 행복한 자유인":"65세 무주택 철학자";
+  var y=s.age;
+  if(s.coinWin>0&&s.inv==="coin")return "코인 생존자";
+  if(y<=30)return "혹시 금수저?";
+  if(y<=35)return "영앤리치 내 집러";
+  if(y<=40)return "성실한 내 집 마련러";
+  if(y<=50)return "존버의 승리자";
+  return "늦게 핀 꽃";
+}
+function finish(ok){
+  var s=S;$("game").hidden=true;$("result").hidden=false;$("modal").hidden=true;
+  var t=tg(s.target),title=titleOf(s,ok),nick=cfg.nick||"나";
+  RES={ok:ok,age:s.age,title:title,target:t.id,nick:cfg.nick,years:s.age-s.startAge,price:s.boughtPrice||s.prices[s.target],pay:ok&&s.won!=="lotto"?monthlyPay(s):0};
+  var pay=RES.pay?won(RES.pay):(ok&&s.won!=="lotto"?"대출 없음":"-");
+  $("rcard").innerHTML='<span class="badge">'+esc(title)+'</span>'+
+    '<div class="age">'+(ok?s.age+"세":"실패")+'</div>'+
+    '<p class="what">'+esc(nick)+(ok?(s.won==="lotto"?"는 청약으로 ":"는 ")+t.name+" 입성! 🏠":"는 65세까지 "+t.name+"를 못 샀어요 🥲")+'</p>'+
+    '<dl><div><dt>걸린 시간</dt><dd>'+RES.years+'년</dd></div><div><dt>'+(ok?"산 가격":"그때 집값")+'</dt><dd>'+won(RES.price)+'</dd></div><div><dt>월 대출 상환</dt><dd>'+pay+'</dd></div>'+
+    '<div><dt>투자 성향</dt><dd>'+INV[s.inv].name+'</dd></div><div><dt>저축률</dt><dd>'+s.saveRate+'%</dd></div><div><dt>행복 포인트</dt><dd>'+s.happy+'</dd></div></dl>';
+  drawChart($("chart2"),s.hist,false);
+  $("rank").innerHTML="같은 조건으로 인생 500번 돌려 보는 중…";
+  setTimeout(function(){
+    var ages=[];for(var i=0;i<500;i++){var a=autoRun(cfg);ages.push(a===null?99:a)}
+    ages.sort(function(a,b){return a-b});
+    var mine=ok?s.age:99,better=ages.filter(function(a){return a<mine}).length;
+    var top=Math.max(1,Math.round(better/ages.length*100));
+    var succ=ages.filter(function(a){return a<99}).length;
+    var med=ages[249];
+    RES.top=ok?top:null;
+    $("rank").innerHTML="🎲 같은 조건으로 인생을 500번 돌려 봤어요. 그중 <strong>"+Math.round(succ/5)+"%</strong>가 집을 샀고, 중간값은 <strong>"+(med<99?med+"세":"65세까지 못 삼")+"</strong>이에요."+
+      (ok?"<br>"+esc(nick)+"의 결과는 <strong>상위 "+top+"%</strong>! "+(top<=20?"운이 정말 좋았어요 🍀":top<=50?"평균보다 빨랐어요 👍":"조금 늦었지만 해냈어요 💪"):"");
+  },30);
+  window.scrollTo({top:$("result").offsetTop-10,behavior:"smooth"});
+}
+
+function shareUrl(){
+  var q="?a="+(RES.ok?RES.age:0)+"&t="+RES.target+"&b="+encodeURIComponent(RES.title)+(RES.nick?"&n="+encodeURIComponent(RES.nick):"");
+  return "https://zeus.ai.kr/house-game/"+q;
+}
+function shareText(){
+  var t=tg(RES.target);
+  return RES.ok?"나는 "+RES.age+"세에 "+t.name+" 샀다! ["+RES.title+"]"+(RES.top?" 상위 "+RES.top+"%":"")+" 너는 몇 살에 살 수 있을까?":"나는 65세까지 "+t.name+"를 못 샀어… ["+RES.title+"] 너는 살 수 있을까?";
+}
+$("shShare").onclick=function(){
+  var url=shareUrl(),text=shareText();
+  if(navigator.share){navigator.share({title:"내 집 마련 시뮬레이터",text:text,url:url}).catch(function(){});return}
+  var all=text+" "+url;
+  (navigator.clipboard?navigator.clipboard.writeText(all):Promise.reject()).then(function(){toast("공유 문구를 복사했어요. 카톡에 붙여 넣으세요!")},function(){prompt("아래 문구를 복사하세요",all)});
+};
+$("again").onclick=function(){$("result").hidden=true;$("setupBox").hidden=false;window.scrollTo({top:0,behavior:"smooth"})};
+function toast(t){var e=$("toast");e.textContent=t;e.hidden=false;clearTimeout(toast.k);toast.k=setTimeout(function(){e.hidden=true},2400)}
+
+$("shImg").onclick=function(){
+  var c=document.createElement("canvas");c.width=1080;c.height=1350;var x=c.getContext("2d");
+  var F='"Noto Sans KR",sans-serif',N='"Sofia Sans Condensed","Noto Sans KR",sans-serif';
+  (document.fonts?document.fonts.ready:Promise.resolve()).then(function(){
+    x.fillStyle="#ff4a1c";x.fillRect(0,0,1080,1350);
+    x.fillStyle="#fff";x.font="700 40px "+F;x.fillText("내 집 마련 시뮬레이터",80,120);
+    x.font="900 44px "+F;var bw=x.measureText(RES.title).width+48;x.fillRect(80,190,bw,80);x.fillStyle="#111";x.fillText(RES.title,104,247);
+    x.fillStyle="#fff";x.font="800 300px "+N;x.fillText(RES.ok?RES.age+"세":"실패",70,560);
+    var t=tg(RES.target);x.font="900 62px "+F;
+    wrap(x,(RES.nick||"나")+(RES.ok?"는 "+t.name+" 입성!":"는 "+t.name+"를 못 샀어요"),80,680,920,80);
+    x.font="400 40px "+F;x.globalAlpha=.9;
+    x.fillText("걸린 시간 "+RES.years+"년 · "+(RES.ok?"산 가격 ":"그때 집값 ")+won(RES.price),80,860);
+    if(RES.top)x.fillText("같은 조건 500번 중 상위 "+RES.top+"%",80,920);
+    x.globalAlpha=1;x.fillStyle="#111";x.fillRect(0,1150,1080,200);
+    x.fillStyle="#fff";x.font="700 44px "+F;x.fillText("너는 몇 살에 살 수 있을까?",80,1235);
+    x.font="400 36px "+F;x.fillText("zeus.ai.kr/house-game",80,1295);
+    c.toBlob(function(b){
+      var f=new File([b],"내집마련-결과.png",{type:"image/png"});
+      if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],text:shareText()}).catch(function(){});return}
+      var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="내집마련-결과.png";document.body.appendChild(a);a.click();a.remove();toast("이미지를 저장했어요");
+    },"image/png");
+  });
+};
+function wrap(x,t,X,Y,w,lh){var line="";for(var i=0;i<t.length;i++){var tt=line+t[i];if(x.measureText(tt).width>w&&line){x.fillText(line,X,Y);line=t[i];Y+=lh}else line=tt}x.fillText(line,X,Y)}
+
+/* ---------- 친구 도전장 ---------- */
+(function(){
+  var q=new URLSearchParams(location.search);if(!q.has("t"))return;
+  var a=parseInt(q.get("a"),10),t=tg(q.get("t")),n=(q.get("n")||"친구").slice(0,10),b=(q.get("b")||"").slice(0,20);
+  $("friend").textContent=(a>0?"🏆 "+n+"님은 "+a+"세에 "+t.name+"를 샀어요"+(b?" ["+b+"]":"")+". 당신은 더 빨리 살 수 있을까요?":"😅 "+n+"님은 65세까지 "+t.name+"를 못 샀어요. 당신은 살 수 있을까요?");
+  $("friend").hidden=false;
+  cfg.target=t.id;[].forEach.call($("tgSeg").children,function(x){x.setAttribute("aria-pressed",x.dataset.v===t.id)});
+})();
+
+window.__sim={autoRun:autoRun};
+})();
+</script>
+</body>
+</html>
