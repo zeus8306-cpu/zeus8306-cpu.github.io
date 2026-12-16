@@ -253,7 +253,7 @@ function render(){
   $('avg').textContent=manw(Math.round(r.sum/r.n/1000)*1000);
   $('first').textContent=manw(Math.round(r.rows[0].pay/1000)*1000);
   const max=Math.max(...r.rows.map(x=>x.pay));
-  $('bars').innerHTML=r.rows.map(x=>`<div class="bar${x.special?' sp':''}${x.child?' c2':''}"><span>${v.twin?(x.child?'둘째':'첫째')+' ':''}${x.m}</span><i style="width:${(x.pay/max*100).toFixed(1)}%"></i><b>${manw(Math.round(x.pay/1000)*1000)}</b></div>`).join('');
+  $('bars').innerHTML=r.rows.map(x=>`<div class="bar${x.special?' sp':''}${x.child?' c2':''}"><span>${v.twin?(x.child?'둘째':'첫째')+' ':''}${x.m}${v.twin?'':'개월'}</span><i style="width:${(x.pay/max*100).toFixed(1)}%"></i><b>${manw(Math.round(x.pay/1000)*1000)}</b></div>`).join('');
   $('legend').innerHTML=v.type==='66'&&r.sp?'<span class="a">6+6 특례 상한</span><span>일반 상한</span>':'<span>'+(v.type==='single'?'한부모 기준':'일반 기준')+'</span>';
   $('tbl').tBodies[0].innerHTML=r.rows.map(x=>(v.twin&&x.m===1?`<tr class="sep"><td colspan="5">${x.child?'둘째':'첫째'} 아이 몫 휴직</td></tr>`:'')+`<tr><td>${x.m}개월차</td><td>${x.rate*100}%</td><td>${x.cap}만원</td><td class="${x.special?'hl':''}">${won(x.pay)}${x.floor?' (하한)':''}</td><td>${won(x.sum)}</td></tr>`).join('');
   const msgs=[];
