@@ -122,16 +122,16 @@ footer p{margin:0 0 6px;opacity:.85}
         <div class="hint">쌍둥이라고 한 달 급여가 2배가 되지는 않아요. 아이마다 육아휴직을 따로 쓸 수 있어서 쓸 수 있는 기간이 2배로 늘어나요. 첫째 몫이 끝난 뒤 둘째 몫을 이어서 쓰면 월 급여는 같고 받는 기간이 길어져 총액이 늘어나요.</div>
       </div>
       <div>
-        <label for="months"><span id="m1L">휴직 기간</span> <span class="rangeval" id="monthsV">12</span>개월 <small class="mx">(최대 18개월)</small></label>
-        <input id="months" type="range" min="1" max="18" value="12">
-        <div class="quick" id="quickM" data-for="months"><button type="button" data-m="3">3개월</button><button type="button" data-m="6">6개월</button><button type="button" data-m="12">1년</button><button type="button" data-m="18">1년 6개월</button></div>
+        <label for="months"><span id="m1L">휴직 기간</span> <span class="rangeval" id="monthsV">12</span>개월 <small class="mx">(0~18개월)</small></label>
+        <input id="months" type="range" min="0" max="18" value="12">
+        <div class="quick" id="quickM" data-for="months"><button type="button" data-m="0">0개월</button><button type="button" data-m="3">3개월</button><button type="button" data-m="6">6개월</button><button type="button" data-m="12">1년</button><button type="button" data-m="18">1년 6개월</button></div>
         <div class="hint">12개월을 넘겨 최대 18개월까지 쓰려면 부모가 각각 3개월 이상 쓰거나, 한부모·중증장애아동 부모여야 해요.</div>
       </div>
       <div id="twinBox" hidden>
-        <label for="months2">둘째 아이 몫 휴직 기간 <span class="rangeval" id="months2V">12</span>개월 <small class="mx">(최대 18개월)</small></label>
-        <input id="months2" type="range" min="1" max="18" value="12">
-        <div class="quick" data-for="months2"><button type="button" data-m="3">3개월</button><button type="button" data-m="6">6개월</button><button type="button" data-m="12">1년</button><button type="button" data-m="18">1년 6개월</button></div>
-        <div class="hint">둘째 몫도 첫째와 똑같이 1~18개월 중에서 고를 수 있어요. 12개월을 넘기는 조건도 같아요.</div>
+        <label for="months2">둘째 아이 몫 휴직 기간 <span class="rangeval" id="months2V">12</span>개월 <small class="mx">(0~18개월)</small></label>
+        <input id="months2" type="range" min="0" max="18" value="12">
+        <div class="quick" data-for="months2"><button type="button" data-m="0">0개월</button><button type="button" data-m="3">3개월</button><button type="button" data-m="6">6개월</button><button type="button" data-m="12">1년</button><button type="button" data-m="18">1년 6개월</button></div>
+        <div class="hint">둘째 몫도 첫째와 똑같이 0~18개월 중에서 고를 수 있어요. 12개월을 넘기는 조건도 같아요.</div>
       </div>
       <div id="spouseBox" hidden>
         <label for="spouse">배우자 육아휴직 기간 <span class="rangeval" id="spouseV">6</span>개월</label>
@@ -258,6 +258,9 @@ function render(){
   kids.forEach((k,ci)=>k.rows.forEach(x=>{cum+=x.pay;n++;rows.push({...x,sum:cum,child:ci})}));
   const r={rows,sum:cum,sp:a.sp,n};
   $('total').textContent=manw(Math.round(r.sum/1000)*1000);
+  
+  
+  if(!r.n){$('total').textContent='0원';$('avg').textContent='-';$('first').textContent='-';$('bars').innerHTML='';$('tbl').tBodies[0].innerHTML='';$('msg').textContent='휴직 기간이 0개월이라 받는 급여가 없어요.';S.last=null;return}
   $('avg').textContent=manw(Math.round(r.sum/r.n/1000)*1000);
   $('first').textContent=manw(Math.round(r.rows[0].pay/1000)*1000);
   const max=Math.max(...r.rows.map(x=>x.pay));
