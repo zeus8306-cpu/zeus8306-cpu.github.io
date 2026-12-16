@@ -16,7 +16,7 @@ const FEEDS = [
 
 // 분류: 위에서부터 먼저 걸리는 쪽으로 들어감
 const CATS = [
-  { id: 'rate', name: '금리·대출', kw: ['금리', '대출', '주담대', '한국은행', '한은', '기준금리', 'DSR', 'LTV', '예금', '적금', '연준', 'Fed', 'FOMC'],
+  { id: 'rate', name: '금리·대출', kw: ['금리', '대출', '주담대', '한국은행', /(^|[^신])한은(?!행)/, '기준금리', 'DSR', 'LTV', '예금', '적금', '연준', 'Fed', 'FOMC'],
     about: '금리가 움직이면 대출 이자와 예금 이자가 함께 바뀌어요. 주택담보대출·신용대출이 있다면 변동금리 적용 시점을 확인해 보세요.' },
   { id: 'house', name: '부동산·청약', kw: ['부동산', '아파트', '청약', '분양', '집값', '전세', '월세', '주택', '재건축', '재개발', '매매', '임대', '공시가', '종부세', '양도세', '취득세', 'LH', '입주'],
     about: '청약은 무주택 기간, 부양가족 수, 통장 가입 기간으로 가점이 정해져요. 관심 단지의 모집 공고 일정과 자격 조건을 먼저 확인하세요.' },
@@ -37,7 +37,7 @@ const ITEM_LINKS = [
   [['육아휴직', '육아 휴직', '출산휴가', '부모급여', '6+6'], '/parental-leave/', '육아휴직 급여 계산'],
 ];
 // 스포츠·연예 연봉 기사 등 빼기
-const SKIP = ['KBO', 'FA ', '구단', '야구', '축구', '농구', '배구', '골프', '리그', '연봉킹', '선수', '감독', '연예', '칼럼]', '[표]'];
+const SKIP = ['KBO', 'FA ', '구단', '야구', '축구', '농구', '배구', '골프', '리그', '연봉킹', '선수', '감독', '연예', '칼럼]', '[표]', '[포토]', '[게시판]'];
 const MAX_PER_CAT = 10;
 const MAX_AGE_H = 36;
 
@@ -101,7 +101,7 @@ if (items.length < 5) {
 
 const groups = CATS.map(c => ({ ...c, list: [] }));
 for (const it of items) {
-  const g = groups.find(c => c.kw.some(k => it.title.includes(k))) || groups.at(-1);
+  const g = groups.find(c => c.kw.some(k => k instanceof RegExp ? k.test(it.title) : it.title.includes(k))) || groups.at(-1);
   if (g.list.length < MAX_PER_CAT) g.list.push(it);
 }
 const shown = groups.filter(g => g.list.length);
@@ -186,7 +186,7 @@ footer{border-top:1px solid var(--ln);padding:20px 0 40px;font-size:14px;color:v
 <header class="top"><div class="wrap"><a href="/">생활 계산기 모음</a><small>매일 아침 업데이트</small></div></header>
 <main class="wrap">
 <h1>오늘의 경제·부동산 뉴스</h1>
-<p class="lead">${esc(dateStr)} 오전 기준, 지난 하루 동안 나온 경제·부동산 소식을 주제별로 모았어요. (${esc(counts)}) 제목을 누르면 언론사 원문으로 이동해요.</p>
+<p class="lead">${esc(dateStr)} ${esc(timeStr)} 기준, 지난 하루 동안 나온 경제·부동산 소식을 주제별로 모았어요. (${esc(counts)}) 제목을 누르면 언론사 원문으로 이동해요.</p>
 <nav class="jump">${shown.map(g => `<a href="#${g.id}">${esc(g.name)}</a>`).join('')}</nav>
 ${shown.map(g => `<section id="${g.id}">
 <h2>${esc(g.name)} <span>${g.list.length}</span></h2>
