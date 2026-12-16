@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>생활 계산기 모음 | 연봉 실수령액·육아휴직 급여 계산기, 내 집 마련 게임</title>
+<title>생활 계산기 모음 | 연봉 실수령액·육아휴직 급여 계산기, 오늘의 경제·부동산 뉴스</title>
 <link rel="canonical" href="https://zeus.ai.kr/">
-<meta name="description" content="연봉 실수령액 계산기, 육아휴직 급여 계산기를 2026년 최신 기준으로 바로 계산하세요. 나는 몇 살에 서울 아파트를 살까? 내 집 마련 시뮬레이터 게임과 매일 바뀌는 경제 퀴즈도 있어요.">
-<meta property="og:title" content="생활 계산기 모음 | 연봉·육아휴직 계산기와 내 집 마련 게임">
-<meta property="og:description" content="2026 최신 기준 연봉 실수령액·육아휴직 급여 계산기, 내 집 마련 시뮬레이터, 오늘의 경제 퀴즈.">
+<meta name="description" content="연봉 실수령액 계산기, 육아휴직 급여 계산기를 2026년 최신 기준으로 바로 계산하세요. 금리·부동산·월급 뉴스를 매일 아침 정리하고, 경제 퀴즈와 내 집 마련 시뮬레이터 게임도 있어요.">
+<meta property="og:title" content="생활 계산기 모음 | 연봉·육아휴직 계산기와 경제 뉴스">
+<meta property="og:description" content="2026 최신 기준 연봉 실수령액·육아휴직 급여 계산기, 매일 아침 경제·부동산 뉴스, 내 집 마련 시뮬레이터, 오늘의 경제 퀴즈.">
 <meta property="og:url" content="https://zeus.ai.kr/">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://zeus.ai.kr/og/home.png">
@@ -14,14 +14,155 @@
 <meta property="og:locale" content="ko_KR">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"생활 계산기 모음","url":"https://zeus.ai.kr/","inLanguage":"ko"}</script>
-<style>body{margin:0;font:16px/1.6 system-ui,"Noto Sans KR",sans-serif;color:#111;background:#fff}header{background:#ff4a1c;color:#fff;padding:28px 20px}h1{margin:0;font-size:32px}main{max-width:900px;margin:0 auto;padding:24px 20px}a.card{display:block;border:2px solid #111;padding:18px;margin:12px 0;color:#111;text-decoration:none}a.card b{font-size:20px}a.card p{margin:4px 0 0;color:#555}@media(prefers-color-scheme:dark){body{background:#120d0b;color:#f4ece8}a.card{border-color:#f4ece8;color:#f4ece8}a.card p{color:#b3a8a3}}</style>
+<link rel="stylesheet" href="/assets/site.css">
+<style>
+:root{color-scheme:light dark;--bg:#fff;--ink:#111;--mut:#5d5d5d;--ac:#ff4a1c;--ln:#e6e6e6;--soft:#fff3ef;--card:#fff}
+@media(prefers-color-scheme:dark){:root{--bg:#120d0b;--ink:#f4ece8;--mut:#b3a8a3;--ac:#ff6a42;--ln:#3a2e29;--soft:#231713;--card:#1a1310}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif}
+.wrap{max-width:1000px;margin:0 auto;padding:0 16px}
+.hero{padding:34px 0 10px}
+.hero h1{font-size:clamp(28px,5vw,42px);line-height:1.15;margin:0 0 8px;letter-spacing:-.03em;font-weight:900}
+.hero h1 em{font-style:normal;color:var(--ac)}
+.hero p{margin:0;color:var(--mut)}
+.find{margin:18px 0 0;display:flex}
+.find input{flex:1;font:inherit;padding:12px 14px;border:2px solid var(--ink);background:var(--card);color:var(--ink);border-radius:0;outline:none}
+.find input:focus{border-color:var(--ac)}
+h2.sec{font-size:24px;letter-spacing:-.02em;margin:40px 0 4px;font-weight:900;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+h2.sec small{font-size:14px;font-weight:400;color:var(--mut)}
+h2.sec a.more{margin-left:auto;font-size:14px;font-weight:700;color:var(--ac);text-decoration:none}
+.cats{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-top:14px}
+.cat{border:2px solid var(--ink);background:var(--card);padding:16px 16px 8px}
+.cat h3{margin:0 0 6px;font-size:17px;display:flex;align-items:center;gap:8px}
+.cat h3 i{font-style:normal;font-size:20px}
+.cat ul{list-style:none;margin:0;padding:0}
+.cat li{border-top:1px solid var(--ln)}
+.cat li:first-child{border-top:0}
+.cat li a{display:block;padding:10px 0;color:var(--ink);text-decoration:none}
+.cat li a b{display:block;font-size:16px}
+.cat li a b::after{content:" →";color:var(--ac)}
+.cat li a span{display:block;font-size:14px;color:var(--mut);line-height:1.5}
+.cat li a:hover b{color:var(--ac)}
+.tag{font-style:normal;display:inline-block;font-size:11px;font-weight:700;background:var(--ac);color:#fff;padding:1px 6px;margin-left:6px;vertical-align:2px}
+.nores{display:none;color:var(--mut);margin:14px 0}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin:14px 0 0;padding-bottom:2px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none;font:inherit;font-weight:700;font-size:14px;border:2px solid var(--ink);background:var(--card);color:var(--ink);padding:6px 13px;cursor:pointer;white-space:nowrap}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+.news{border:2px solid var(--ink);border-top:0;background:var(--card);padding:6px 16px;min-height:120px}
+.news ol{list-style:none;margin:0;padding:0}
+.news li{padding:10px 0;border-top:1px solid var(--ln)}
+.news li:first-child{border-top:0}
+.news li a{color:var(--ink);text-decoration:none;font-weight:700}
+.news li a:hover{color:var(--ac)}
+.news li span{display:block;font-size:13px;color:var(--mut)}
+.news .empty{color:var(--mut);padding:14px 0}
+.newsfoot{font-size:13px;color:var(--mut);margin:8px 0 0}
+.quick{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:14px}
+.quick a{display:block;background:var(--soft);padding:16px;color:var(--ink);text-decoration:none;border-left:5px solid var(--ac)}
+.quick a b{display:block}
+.quick a span{font-size:14px;color:var(--mut)}
+</style>
 <meta name="google-adsense-account" content="ca-pub-1412272023846411">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1412272023846411" crossorigin="anonymous"></script>
-</head><body><header><h1>생활 계산기 모음</h1></header><main>
-<a class="card" href="salary/"><b>연봉 실수령액 계산기 2026</b><p>연봉만 넣으면 4대보험과 소득세를 뺀 월 실수령액을 계산해요. 연봉별 실수령액 표도 있어요.</p></a>
-<a class="card" href="parental-leave/"><b>육아휴직 급여 계산기 2026</b><p>통상임금만 넣으면 일반, 6+6 부모, 한부모, 쌍둥이 기준 월별 수령액을 계산해요.</p></a>
-<a class="card" href="quiz/"><b>오늘의 경제 퀴즈</b><p>매일 아침 뉴스로 만든 5문제. 1분 만에 풀고 연속 기록에 도전해 보세요.</p></a>
-<a class="card" href="house-game/"><b>🏠 내 집 마련 시뮬레이터 (게임)</b><p>연봉과 저축률을 정하고 인생을 1년씩 넘겨 보세요. 나는 몇 살에 서울 아파트를 살 수 있을까요?</p></a>
-<a class="card" href="news/"><b>오늘의 경제·부동산 뉴스</b><p>금리, 청약, 월급, 육아휴직 소식을 매일 아침 주제별로 정리해요.</p></a>
-<p style="margin-top:32px;font-size:14px"><a href="about/">사이트 소개</a> · <a href="privacy/">개인정보처리방침</a> · © 2026 생활 계산기 모음</p>
-</main></body></html>
+</head><body>
+<header class="gnb"><div class="gnb-in"><a class="gnb-logo" href="/">생활 계산기 모음</a><nav><a href="/" aria-current="page">홈</a><a href="/#calc">계산기</a><a href="/news/">경제 뉴스</a><a href="/quiz/">경제 퀴즈</a><a href="/house-game/">게임</a></nav></div></header>
+<main class="wrap">
+
+<section class="hero">
+  <h1>복잡한 돈 계산, <em>숫자 하나</em>만 넣으세요</h1>
+  <p>2026년 최신 제도 기준으로 월급, 육아휴직 급여를 계산하고 매일 아침 경제 소식을 확인하세요.</p>
+  <div class="find"><input id="q" type="search" placeholder="어떤 계산기를 찾으세요? 예: 연봉, 육아휴직" aria-label="계산기 찾기"></div>
+</section>
+
+<!-- 계산기 목록: 새 계산기는 알맞은 카테고리 <ul> 안에 <li> 한 줄 추가. 새 카테고리는 <div class="cat"> 통째로 복사 -->
+<h2 class="sec" id="calc">카테고리별 계산기 <small>무료 · 로그인 없이 바로</small></h2>
+<div class="cats" id="cats">
+  <div class="cat">
+    <h3><i>💰</i>월급·세금</h3>
+    <ul>
+      <li><a href="/salary/" data-k="연봉 월급 실수령액 세금 4대보험 소득세 국민연금"><b>연봉 실수령액 계산기 2026</b><span>연봉만 넣으면 4대보험과 소득세를 뺀 월 실수령액, 연봉별 실수령액 표까지.</span></a></li>
+    </ul>
+  </div>
+  <div class="cat">
+    <h3><i>👶</i>육아·복지</h3>
+    <ul>
+      <li><a href="/parental-leave/" data-k="육아휴직 급여 6+6 부모 한부모 쌍둥이 출산"><b>육아휴직 급여 계산기 2026</b><span>통상임금만 넣으면 일반, 6+6 부모, 한부모, 쌍둥이 기준 월별 수령액.</span></a></li>
+    </ul>
+  </div>
+  <div class="cat">
+    <h3><i>🏠</i>부동산·내 집 마련</h3>
+    <ul>
+      <li><a href="/house-game/" data-k="내집마련 아파트 부동산 집값 저축 게임 시뮬레이터"><b>내 집 마련 시뮬레이터<em class="tag">게임</em></b><span>연봉과 저축률을 정하고 1년씩 넘기며, 몇 살에 서울 아파트를 살 수 있는지 확인해요.</span></a></li>
+    </ul>
+  </div>
+  <div class="cat">
+    <h3><i>🧠</i>경제 공부·재미</h3>
+    <ul>
+      <li><a href="/quiz/" data-k="경제 퀴즈 상식 문제"><b>오늘의 경제 퀴즈<em class="tag">매일</em></b><span>매일 아침 뉴스로 만든 5문제. 1분 만에 풀고 연속 기록에 도전하세요.</span></a></li>
+      <li><a href="/news/" data-k="경제 부동산 뉴스 금리 청약"><b>오늘의 경제·부동산 뉴스<em class="tag">매일</em></b><span>금리, 청약, 월급, 육아휴직 소식을 주제별로 정리해요.</span></a></li>
+    </ul>
+  </div>
+</div>
+<p class="nores" id="nores">찾는 계산기가 아직 없어요. 곧 더 추가할게요.</p>
+
+<h2 class="sec" id="news">오늘의 경제·부동산 뉴스 <small id="newsdate">매일 아침 6시 30분 업데이트</small><a class="more" href="/news/">전체 보기 →</a></h2>
+<div class="tabs" role="tablist" id="tabs">
+  <button role="tab" data-s="rate" aria-selected="true">금리·대출</button>
+  <button role="tab" data-s="house" aria-selected="false">부동산·청약</button>
+  <button role="tab" data-s="work" aria-selected="false">월급·세금·연금</button>
+  <button role="tab" data-s="family" aria-selected="false">육아·복지</button>
+  <button role="tab" data-s="market" aria-selected="false">증시·환율</button>
+</div>
+<div class="news" role="tabpanel" id="newsbox"><p class="empty">뉴스를 불러오는 중이에요… <a href="/news/">뉴스 페이지에서 보기</a></p></div>
+<p class="newsfoot">기사 제목을 누르면 각 언론사 원문으로 이동해요.</p>
+
+<h2 class="sec">함께 보면 좋아요</h2>
+<div class="quick">
+  <a href="/salary/"><b>연봉 3천·4천·5천 실수령액은?</b><span>연봉별 실수령액 표 바로 보기</span></a>
+  <a href="/parental-leave/"><b>6+6 부모육아휴직제 얼마 받나</b><span>부부가 함께 쓰면 최대 450만 원</span></a>
+  <a href="/quiz/"><b>오늘의 퀴즈 5문제</b><span>어제 뉴스, 얼마나 기억하나요?</span></a>
+</div>
+
+</main>
+<footer class="sfoot"><a href="/about/">사이트 소개</a> · <a href="/privacy/">개인정보처리방침</a> · © 2026 생활 계산기 모음</footer>
+<script>
+// 계산기 찾기
+(function(){
+  var q=document.getElementById('q'),links=[].slice.call(document.querySelectorAll('#cats li a')),nores=document.getElementById('nores');
+  q.addEventListener('input',function(){
+    var v=q.value.replace(/\s/g,'').toLowerCase(),n=0;
+    links.forEach(function(a){var hit=!v||(a.textContent+a.dataset.k).replace(/\s/g,'').toLowerCase().indexOf(v)>=0;a.parentNode.style.display=hit?'':'none';if(hit)n++;});
+    document.querySelectorAll('#cats .cat').forEach(function(c){c.style.display=[].some.call(c.querySelectorAll('li'),function(l){return l.style.display!=='none'})?'':'none'});
+    nores.style.display=n?'none':'block';
+  });
+})();
+// 뉴스 탭: /news/ 페이지(매일 자동 갱신)에서 분야별 최신 제목 5개씩 가져옴
+(function(){
+  var box=document.getElementById('newsbox'),tabs=[].slice.call(document.querySelectorAll('#tabs button')),doc=null;
+  function show(id){
+    tabs.forEach(function(b){b.setAttribute('aria-selected',b.dataset.s===id)});
+    if(!doc)return;
+    var items=[].slice.call(doc.querySelectorAll('#'+id+' li')).slice(0,5);
+    box.innerHTML='';
+    if(!items.length){box.innerHTML='<p class="empty">오늘은 이 분야 소식이 없어요. <a href="/news/">전체 뉴스 보기</a></p>';return;}
+    var ol=document.createElement('ol');
+    items.forEach(function(li){
+      var a=li.querySelector('a'),m=li.querySelector('.m');if(!a)return;
+      var row=document.createElement('li'),na=document.createElement('a');
+      na.href=a.getAttribute('href');na.target='_blank';na.rel='noopener nofollow';na.textContent=a.textContent;row.appendChild(na);
+      if(m){var s=document.createElement('span');s.textContent=m.textContent;row.appendChild(s);}
+      ol.appendChild(row);
+    });
+    box.appendChild(ol);
+  }
+  tabs.forEach(function(b){b.addEventListener('click',function(){show(b.dataset.s)})});
+  fetch('/news/',{cache:'no-cache'}).then(function(r){return r.text()}).then(function(t){
+    doc=new DOMParser().parseFromString(t,'text/html');
+    var m=(doc.title||'').match(/\(([^)]*\d+일[^)]*)\)/);
+    if(m)document.getElementById('newsdate').textContent=m[1]+' 기준';
+    show('rate');
+  }).catch(function(){});
+})();
+</script>
+</body></html>
