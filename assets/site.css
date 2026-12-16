@@ -1,14 +1,56 @@
-/* 사이트 공통 상단 메뉴. 모든 페이지에서 함께 씀 */
-.gnb{background:#ff4a1c;color:#fff;font-family:"Noto Sans KR",system-ui,sans-serif;position:sticky;top:0;z-index:50}
-.gnb *{box-sizing:border-box}
-.gnb-in{max-width:1000px;margin:0 auto;padding:0 16px;display:flex;align-items:center;gap:18px;min-height:54px}
-.gnb-logo{color:#fff;text-decoration:none;font-weight:900;font-size:18px;letter-spacing:-.02em;white-space:nowrap;flex:none}
-.gnb nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin-left:auto}
+/* 사이트 공통 디자인. 모든 페이지에서 함께 씀
+   색·글꼴·상단 메뉴·바닥글을 여기서 정하고, 각 페이지 <style>은 이 변수만 사용 */
+:root{
+  color-scheme:light dark;
+  --font:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,system-ui,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;
+  --bg:#f3f5f8;      /* 페이지 바탕 */
+  --card:#fff;       /* 카드 */
+  --fill:#f3f5f8;    /* 입력칸·버튼 바탕 */
+  --fill2:#e9edf2;   /* 눌렀을 때 */
+  --ink:#191f28;     /* 본문 글자 */
+  --sub:#4e5968;     /* 보조 글자 */
+  --mut:#8b95a1;     /* 흐린 글자 */
+  --ln:#e9ecf0;      /* 구분선 */
+  --ac:#2f6bf2;      /* 강조(파랑) */
+  --ac-ink:#1d55d8;
+  --soft:#edf3ff;    /* 연한 강조 바탕 */
+  --ok:#0aa36b;--no:#f04452;--warn:#ff8a00;
+  --r:20px;--r-s:12px;
+  --sh:0 1px 2px rgba(17,24,39,.04),0 4px 16px rgba(17,24,39,.04);
+  --w:1080px;
+}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){
+  --bg:#0f1115;--card:#1a1d23;--fill:#23272f;--fill2:#2c313a;--ink:#eef0f3;--sub:#b5bdc8;--mut:#7d8693;--ln:#2a2e36;
+  --ac:#5b8cff;--ac-ink:#7ea4ff;--soft:#1b2843;--ok:#2fcf8f;--no:#ff6b77;--sh:none}}
+:root[data-theme=dark]{
+  --bg:#0f1115;--card:#1a1d23;--fill:#23272f;--fill2:#2c313a;--ink:#eef0f3;--sub:#b5bdc8;--mut:#7d8693;--ln:#2a2e36;
+  --ac:#5b8cff;--ac-ink:#7ea4ff;--soft:#1b2843;--ok:#2fcf8f;--no:#ff6b77;--sh:none;color-scheme:dark}
+:root[data-theme=light]{color-scheme:light}
+
+*,*::before,*::after{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 var(--font);letter-spacing:-.01em;word-break:keep-all;overflow-wrap:break-word;-webkit-font-smoothing:antialiased;overflow-x:clip}
+button,input,select,textarea{font-family:inherit;letter-spacing:inherit}
+::selection{background:var(--soft);color:var(--ac-ink)}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+
+/* 상단 메뉴 */
+.gnb{background:color-mix(in srgb,var(--card) 86%,transparent);-webkit-backdrop-filter:saturate(180%) blur(14px);backdrop-filter:saturate(180%) blur(14px);border-bottom:1px solid var(--ln);position:sticky;top:0;z-index:50;font-family:var(--font)}
+.gnb-in{max-width:var(--w);margin:0 auto;padding:0 20px;display:flex;align-items:center;gap:20px;min-height:60px}
+.gnb-logo{display:flex;align-items:center;gap:9px;color:var(--ink);text-decoration:none;font-weight:800;font-size:17px;letter-spacing:-.03em;white-space:nowrap;flex:none}
+.gnb-logo::before{content:"";width:28px;height:28px;border-radius:9px;flex:none;background:var(--ac) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 7h14M5 12h14M9 17h6'/%3E%3C/svg%3E") center/17px no-repeat}
+.gnb nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;margin-left:auto}
 .gnb nav::-webkit-scrollbar{display:none}
-.gnb nav a{color:#fff;text-decoration:none;font-weight:700;font-size:15px;padding:7px 11px;white-space:nowrap;border-radius:999px}
-.gnb nav a:hover{background:rgba(255,255,255,.18)}
-.gnb nav a[aria-current]{background:#fff;color:#ff4a1c}
-@media(max-width:640px){.gnb-in{flex-wrap:wrap;gap:0;padding-top:8px}.gnb nav{margin:0 -16px;padding:4px 12px 8px;width:calc(100% + 32px)}.gnb nav a{font-size:14px;padding:6px 10px}}
-.sfoot{max-width:1000px;margin:40px auto 0;padding:20px 16px 32px;border-top:1px solid #ddd;font:14px/1.7 "Noto Sans KR",system-ui,sans-serif;color:#777}
-.sfoot a{color:inherit}
-@media(prefers-color-scheme:dark){.sfoot{border-color:#3a2e29;color:#b3a8a3}}
+.gnb nav a{color:var(--sub);text-decoration:none;font-weight:600;font-size:15px;padding:8px 13px;white-space:nowrap;border-radius:10px;transition:background .15s,color .15s}
+.gnb nav a:hover{background:var(--fill);color:var(--ink)}
+.gnb nav a[aria-current]{color:var(--ac);font-weight:700;background:var(--soft)}
+@media(max-width:640px){
+  .gnb-in{flex-wrap:wrap;gap:0;padding-top:10px;min-height:0}
+  .gnb nav{margin:0 -20px;padding:6px 14px 8px;width:calc(100% + 40px)}
+  .gnb nav a{font-size:14.5px;padding:7px 11px}
+  .sfoot{margin-inline:20px}}
+
+/* 공통 바닥글 */
+.sfoot{max-width:calc(var(--w) - 40px);margin:56px auto 0;padding:28px 0 44px;border-top:1px solid var(--ln);font:14px/1.8 var(--font);color:var(--mut)}
+.sfoot a{color:var(--sub);text-decoration:none}
+.sfoot a:hover{color:var(--ink);text-decoration:underline}
