@@ -54,3 +54,10 @@ button,input,select,textarea{font-family:inherit;letter-spacing:inherit}
 .sfoot{max-width:calc(var(--w) - 40px);margin:56px auto 0;padding:28px 0 44px;border-top:1px solid var(--ln);font:14px/1.8 var(--font);color:var(--mut)}
 .sfoot a{color:var(--sub);text-decoration:none}
 .sfoot a:hover{color:var(--ink);text-decoration:underline}
+
+/* 제목·큰 숫자용 고급 명조 글꼴 (본문은 Pretendard) */
+:root{--serif:"Noto Serif KR","Nanum Myeongjo",serif}
+h1,h2,.cat li a b,.quick a b,.big strong,.subs strong,.result .big,.stats b,.hud strong,.rcard .age,.rcard .what,.rcard dd,.gnb-logo{font-family:var(--serif);letter-spacing:-.035em}
+h1{font-weight:700!important}
+h2,.cat li a b,.quick a b{font-weight:700}
+.big strong,.result .big,.rcard .age{font-weight:700!important}
