@@ -197,6 +197,17 @@ footer a{color:var(--sub)}
 .title8{font-family:var(--px);text-align:center;background:var(--navy);color:#ffe14a;padding:18px 12px;border:4px solid var(--ink8);box-shadow:inset 0 0 0 4px #efe3a0;font-size:clamp(22px,4vw,34px);line-height:1.3}
 .title8 small{display:block;color:#fff;font-size:14px;margin-top:6px}
 .tip{color:var(--sub)}
+
+#mini{justify-content:center}
+.mhead{width:100%;max-width:960px;display:flex;align-items:center;justify-content:space-between;padding:0 4px 8px;color:#ffe14a;font-size:17px}
+.mhead button{all:unset;cursor:pointer;font-family:var(--px);font-size:13px;color:var(--ink8);background:var(--paper2);border:3px solid var(--ink8);padding:5px 12px}
+#mcv{display:block;border:4px solid #0e0c1c;image-rendering:pixelated;touch-action:none}
+.mctl{width:100%;max-width:960px;display:flex;justify-content:space-between;gap:12px;padding-top:12px;user-select:none;-webkit-user-select:none;touch-action:none}
+.mctl .pad{display:flex;gap:10px}
+.mctl button{all:unset;box-sizing:border-box;cursor:pointer;width:clamp(64px,18vw,92px);height:clamp(58px,15vw,72px);display:grid;place-items:center;font-family:var(--px);font-size:17px;color:var(--ink8);background:var(--paper2);border:3px solid var(--ink8);box-shadow:inset -4px -4px 0 rgba(0,0,0,.22),inset 4px 4px 0 rgba(255,255,255,.45);-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+.mctl button.punch{background:#d6443a;color:#fff}
+.mctl button.on{transform:translate(2px,2px);background:#ffe14a;color:var(--ink8)}
+.bar .raid{min-height:44px}
 </style>
 <meta name="google-adsense-account" content="ca-pub-1412272023846411">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1412272023846411" crossorigin="anonymous"></script>
@@ -243,6 +254,7 @@ footer a{color:var(--sub)}
     <span class="when" id="when"></span>
     <span class="me" id="me"></span>
     <span class="gold" id="gold"></span>
+    <button class="btn sub raid" id="bRaid" type="button" hidden>🚂 금 열차 습격</button>
     <button class="btn end" id="bEnd" type="button">턴 끝내기</button>
   </div>
   <div class="board">
@@ -266,6 +278,9 @@ footer a{color:var(--sub)}
     <div><h3>⚔️ 실시간 전투</h3><p>적 군대나 요새와 만나면 전투가 시작돼요. 병종을 고르고 줄을 눌러 내보내세요. 적진 끝까지 뚫으면 적 사기가 떨어지고, 사기가 0이 되면 져요.</p></div>
     <div><h3>🏰 요새</h3><p>요새가 있는 곳을 지키면 나무 방벽이 생기고, 군대가 없어도 수비대가 막아요. 수도를 요새로 지키는 게 기본이에요.</p></div>
     <div><h3>🚂 철도</h3><p>이웃한 내 땅 두 곳을 철도로 이으면 빠르게 이동하고 턴마다 금 1이 더 들어와요. 적에게 땅을 빼앗기면 그 철도는 쓸 수 없어요.</p></div>
+    <div><h3>🚂 금 열차 습격</h3><p>내 군대가 적 철도 옆에 있으면 턴마다 한 번 습격할 수 있어요. 달리는 열차 위에서 경비병을 쓰러뜨리고 기관차까지 가면 적의 금을 빼앗아요. 적도 내 열차를 노려요.</p></div>
+    <div><h3>🔐 요새 잠입</h3><p>요새를 공격할 때 전투 대신 잠입을 고를 수 있어요. 경비병과 굴러오는 통을 피해 금고를 열면 금을 빼앗고 요새를 차지해요. 실패하면 병력을 잃어요.</p></div>
+    <div><h3>⛈ 날씨와 바다</h3><p>폭풍 구름이 머문 지역은 그 계절에 들어가거나 나올 수 없어요(겨울엔 두 곳). 해마다 봄에 배로 증원군이 오지만, 바다 봉쇄가 심해지면 남군 배는 못 들어와요.</p></div>
     <div><h3>🏁 이기는 법</h3><p>적의 수도(워싱턴 또는 리치먼드)를 차지하면 바로 이겨요. 1865년 봄까지 끝나지 않으면 더 많은 수입을 가진 쪽이 이겨요.</p></div>
   </div>
   <table class="mtx">
@@ -282,6 +297,14 @@ footer a{color:var(--sub)}
 
 <div class="modal" id="modal" hidden><div class="mbox" id="mbox" role="dialog" aria-modal="true"></div></div>
 
+<div class="battle mini" id="mini" hidden>
+  <div class="mhead"><b id="mTitle"></b><button type="button" id="mQuit">포기</button></div>
+  <canvas id="mcv"></canvas>
+  <div class="mctl">
+    <div class="pad"><button type="button" data-k="l" aria-label="왼쪽">◀</button><button type="button" data-k="r" aria-label="오른쪽">▶</button></div>
+    <div class="pad"><button type="button" data-k="j">점프</button><button type="button" data-k="a" class="punch">주먹</button></div>
+  </div>
+</div>
 <div class="battle" id="battle" hidden>
   <div class="bhead">
     <div class="s"><b id="bEnN">적군</b><div class="mbar"><i id="bEnM"></i></div></div>
@@ -389,7 +412,19 @@ function startRound(){
   S.armies.forEach(function(a){a.moved=false});
   ['U','C'].forEach(function(s){S.gold[s]+=income(s)});
   if(S.turn%4===0&&S.turn>0&&blockade()>0&&S.turn<12)log('북군 해군의 바다 봉쇄가 강해졌어요. 남군 항구 수입이 '+blockade()+'씩 줄어요.');
-  if(S.turn>0&&Math.random()<.6)event();
+  S.ships=[];
+  if(S.turn%4===0&&S.turn>0){
+    var up=['NY','NE'].filter(function(k){return S.own[k]==='U'})[0];
+    if(up){addTo('U',up,3,0,1);S.ships.push(up);log('⚓ 북군 증원 함대가 '+T[up].n+'에 보병 3,000명과 포병 1,000명을 내렸어요.')}
+    var cp=['LA','SC','NC','AL','FL'].filter(function(k){return S.own[k]==='C'})[0];
+    if(cp&&blockade()<2){addTo('C',cp,2,1,0);S.ships.push(cp);log('⚓ 남군 봉쇄 돌파선이 '+T[cp].n+'에 보병 2,000명과 기병 1,000명을 실어 왔어요.')}
+    else if(cp)log('⚓ 북군 해군 봉쇄에 막혀 남군 증원선이 들어오지 못했어요.');
+  }
+  S.storm=[];
+  var sn=S.turn%4===3?2:Math.random()<.65?1:0;
+  for(var si=0;si<sn;si++){var sk=pick(KEYS.filter(function(k){return S.storm.indexOf(k)<0&&!T[k].cap}));S.storm.push(sk)}
+  if(S.storm.length)log('⛈ 폭풍이 '+S.storm.map(function(k){return T[k].n}).join(', ')+'에 머물러요. 이번 계절엔 그곳으로 들어가거나 나올 수 없어요.');
+  if(S.turn>0&&Math.random()<.7)event();
   if(S.turn%4===3)log('겨울이에요. 철도 없이 행군하면 보병 10%가 낙오해요.');
   log('── '+when()+' ('+(S.turn+1)+'/'+MAXT+'턴) ──');
   save();
@@ -400,19 +435,26 @@ function event(){
   else if(r<.48){S.gold.U+=12;m='북군이 전쟁 채권을 팔아 금 12를 모았어요.'}
   else if(r<.66){S.gold.C+=12;m='남군이 유럽에서 차관을 받아 금 12를 얻었어요.'}
   else if(r<.84){var a=pick(S.armies.filter(function(x){return x.i>3}));if(a){a.i-=2;m=T[a.loc].n+'의 '+NM[a.s]+' 진영에 전염병이 돌아 보병 2,000명을 잃었어요.'}}
-  else{var b=pick(S.armies.filter(function(x){return x.c>0}));if(b){b.c+=1;m=T[b.loc].n+'의 '+NM[b.s]+'에 말을 탄 의용대가 합류했어요. 기병 +1,000명.'}}
+  else if(r<.74){var b=pick(S.armies.filter(function(x){return x.c>0}));if(b){b.c+=1;m=T[b.loc].n+'의 '+NM[b.s]+'에 말을 탄 의용대가 합류했어요. 기병 +1,000명.'}}
+  else if(r<.84){var wa=pick(S.armies.filter(function(x){return ['KS','MO','AR','TX'].indexOf(x.loc)>=0&&x.i+x.c>2}));
+    if(wa){if(wa.c>0)wa.c--;else wa.i--;wa.i=Math.max(0,wa.i-1);m='서부 무법자 무리가 '+T[wa.loc].n+'의 '+NM[wa.s]+' 보급대를 덮쳤어요. 병력 2,000명을 잃었어요.'}
+    else{var ow=S.own.KS;if(ow){S.gold[ow]=Math.max(0,S.gold[ow]-6);m='서부 무법자 무리가 캔자스 역마차를 털었어요. '+NM[ow]+' 금 -6.'}}}
+  else if(r<.92){var tx=S.own.TX;if(tx){S.gold[tx]+=10;m='텍사스 남쪽 국경 너머 무역으로 '+NM[tx]+'이 금 10을 벌었어요.'}}
+  else{var fa=pick(S.armies.filter(function(x){return S.ships&&x.i>1&&T[x.loc].port}));if(fa){fa.i--;m=T[fa.loc].n+' 앞바다에 거센 폭풍이 불어 '+NM[fa.s]+' 보병 1,000명이 다쳤어요.'}}
   if(m)log('📜 '+m);
 }
 
 /* ---------- 이동 ---------- */
+function inStorm(k){return !!(S.storm&&S.storm.indexOf(k)>=0)}
 function reach(a){
   var res={};
-  NB[a.loc].forEach(function(n){res[n]={rail:false}});
+  if(inStorm(a.loc))return res;
+  NB[a.loc].forEach(function(n){if(!inStorm(n))res[n]={rail:false}});
   if(S.own[a.loc]===a.s){
     var q=[[a.loc,0]],seen={};seen[a.loc]=1;
     while(q.length){var cur=q.shift();if(cur[1]>=3)continue;
       NB[cur[0]].forEach(function(n){
-        if(seen[n]||!hasRail(cur[0],n)||S.own[n]!==a.s)return;
+        if(seen[n]||!hasRail(cur[0],n)||S.own[n]!==a.s||inStorm(n))return;
         var o=armyAt(n);if(o&&o.s!==a.s)return;
         seen[n]=1;res[n]={rail:true};q.push([n,cur[1]+1]);
       });
@@ -454,7 +496,7 @@ function battleBox(A,D,k,fort,cancel){
     var box=function(x,lab){return '<div><small>'+lab+'</small><b style="color:var(--'+(x.s==='U'?'u':'c')+')">'+men(tot(x))+'명</b><small>보병 '+x.i+' · 기병 '+x.c+' · 포병 '+x.a+'</small></div>'};
     var h='<h3>⚔️ '+title+'</h3>'+(fort?'<p>🏰 '+T[k].n+'에 요새가 있어 '+(D===me?'아군':'적군')+'이 방벽 뒤에서 싸워요.</p>':'')+(D.garrison?'<p>적 군대는 없지만 요새 수비대가 지키고 있어요.</p>':'')+
       '<div class="vs">'+box(me,'아군 '+NM[me.s])+'<em>VS</em>'+box(en,'적군 '+NM[en.s])+'</div><p class="odds">'+od+'</p>'+
-      '<div class="btns"><button class="btn" data-m="live">직접 지휘하기</button><button class="btn sub" data-m="auto">자동 전투</button>'+(cancel?'<button class="btn sub" data-m="cancel">취소</button>':'')+'</div>';
+      '<div class="btns"><button class="btn" data-m="live">직접 지휘하기</button><button class="btn sub" data-m="auto">자동 전투</button>'+(cancel&&fort?'<button class="btn sub" data-m="sneak">🏰 요새 잠입 (금고 털기)</button>':'')+(cancel?'<button class="btn sub" data-m="cancel">취소</button>':'')+'</div>';
     openModal(h,function(m){res(m)});
   });
 }
@@ -462,7 +504,14 @@ async function battle(A,D,k,from){
   var fort=!!S.fort[k]&&S.own[k]===D.s;
   var m=await battleBox(A,D,k,fort,A.s===S.side);
   if(m==='cancel'){A.moved=false;return false}
-  var r=m==='live'?await liveBattle(A,D,fort):autoBattle(A,D,fort);
+  var r;
+  if(m==='sneak'){
+    var ok=await brawl(fortCfg(Math.min(9,3+Math.floor(tot(D)/5))));
+    if(ok){var loot=Math.max(8,Math.min(S.gold[D.s],20));S.gold[D.s]=Math.max(0,S.gold[D.s]-loot);S.gold[A.s]+=loot;
+      log('🏰 '+T[k].n+' 요새 잠입 성공! 금고에서 금 '+loot+'을 빼앗고 성문을 열었어요.');
+      var dd={i:Math.floor(D.i*.85),c:Math.floor(D.c*.85),a:Math.floor(D.a*.85)};r={win:'att',att:{i:A.i,c:A.c,a:A.a},def:dd,lossA:0,lossD:tot(D)-tot(dd)}}
+    else{var aa={i:Math.floor(A.i*.9),c:A.c,a:A.a};r={win:'def',att:aa,def:{i:D.i,c:D.c,a:D.a},lossA:tot(A)-tot(aa),lossD:0};log('🏰 '+T[k].n+' 요새 잠입에 실패했어요.')}
+  }else r=m==='live'?await liveBattle(A,D,fort):autoBattle(A,D,fort);
   ['i','c','a'].forEach(function(t){A[t]=r.att[t];D[t]=r.def[t]});
   var lA=r.lossA,lD=r.lossD;
   var loser=r.win==='att'?D:A;
@@ -548,6 +597,174 @@ function hash(x,y){var h=(x*374761393+y*668265263)|0;h=(h^(h>>>13))*1274126177|0
 function noise(x,y){var xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi;var a=hash(xi,yi),b=hash(xi+1,yi),c=hash(xi,yi+1),d=hash(xi+1,yi+1);var u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v}
 var PXF='"Galmuri11","Pretendard Variable",Pretendard,sans-serif';
 function ptext(ctx,t,x,y,size,fill,stroke,align){ctx.font='700 '+size+'px '+PXF;ctx.textAlign=align||'center';ctx.lineJoin='round';if(stroke){ctx.lineWidth=Math.max(3,size/4);ctx.strokeStyle=stroke;ctx.strokeText(t,x,y)}ctx.fillStyle=fill;ctx.fillText(t,x,y)}
+
+/* ---------- 미니게임: 열차 습격·요새 잠입 (옆으로 달리는 액션) ---------- */
+SPR.hero1=["...KKKK.....","..KHHHHK....",".KHHHHHHK...","..KKKKKKKK..","..KSSSSK....","..KSSKSK....","..KSSSSK....","...KUUK.....","..KUUUUK....","..KUGUUK....","..KUUSSK....","..KUUUK.....","..KBKBK.....","..KB.KB.....","..KK.KK....."];
+SPR.hero2=["...KKKK.....","..KHHHHK....",".KHHHHHHK...","..KKKKKKKK..","..KSSSSK....","..KSSKSK....","..KSSSSK....","...KUUK.....","..KUUUUK....","..KUGUUK....","..KUUSSK....","..KUUUK.....",".KBK.KBK....","KB.....KB...","KK.....KK..."];
+SPR.heroP=["...KKKK.....","..KHHHHK....",".KHHHHHHK...","..KKKKKKKK..","..KSSSSK....","..KSSKSK....","..KSSSSK....","...KUUK.....","..KUUUUKKKK.","..KUGUUUSSSK","..KUUUUKKKK.","..KUUUK.....","..KBKBK.....","..KB.KB.....","..KK.KK....."];
+SPR.heroJ=["...KKKK.....","..KHHHHK....",".KHHHHHHK...","..KKKKKKKK..","..KSSSSK....","..KSSKSK....","..KSSSSK....","...KUUK..SK.","..KUUUUKKK..","..KUGUUK....","..KUUUUK....","..KUUUK.....","..KBKKBK....","..KB..KB....","..KK...KK..."];
+SPR.heart=[".KK.KK.","KrrKrrK","KrrrrrK",".KrrrK.","..KrK..","...K..."];
+SPR.barrel=[".KKKKK.","KNNNNNK","KKKKKKK","KNNNNNK","KNNNNNK","KKKKKKK","KNNNNNK",".KKKKK."];
+SPR.sack=[".K.K.","KKGKK","KGGGK","KGWGK","KGGGK",".KKK."];
+SPR.ship=["......K.........","......KW........","......KWW.......","......KWWW......","...K..KWWWW.....","...KW.KWWWWW....","...KWWKWWWWWW...","...KWWKKKKKKKK..","KKKKKKKKKKKKKKKKK",".KNNNNNNNNNNNNNK.","..KNNNNNNNNNNNK..","...KKKKKKKKKKK..."];
+SPR.cloud=["....KKKK........","...KwwwwK.KKK....","..KwwwwwwKwwwK...",".KwwwwwwwwwwwwK..","KwwwwwwwwwwwwwwK.","KwwwwwwwwwwwwwwwK",".KKKKKKKKKKKKKKK.","....Y....Y.......","...Y....Y........","..YYY..YYY.......","....Y....Y.......","...Y....Y........"];
+PAL.w='#5d5f72';PAL.Y='#ffe14a';
+function brawl(cfg){
+  return new Promise(function(done){
+    var W=480,H=270,ui=$('#mini'),cv=$('#mcv'),ctx=cv.getContext('2d');
+    var meS=S.side,enS=S.ai,L=cfg.len,time=cfg.time,over=false,res=null,last=0,tt=0,msg=cfg.hint,msgT=3,fx=[];
+    $('#mTitle').textContent=cfg.title;ui.hidden=false;document.body.style.overflow='hidden';
+    function size(){var bw=Math.min(window.innerWidth-16,960),bh=window.innerHeight-$('#mini .mctl').offsetHeight-$('#mTitle').offsetHeight-36;var w=Math.max(240,Math.min(bw,bh*W/H)),h=w*H/W,dpr=window.devicePixelRatio||1;cv.style.width=w+'px';cv.style.height=h+'px';cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);ctx.setTransform(cv.width/W,0,0,cv.height/H,0,0)}
+    size();window.addEventListener('resize',size);
+    var plats=cfg.plats,boxes=cfg.boxes||[];
+    var p={x:40,y:plats[0].y,vx:0,vy:0,f:1,g:true,hp:5,pc:0,pa:0,inv:0,safe:40};
+    var foes=cfg.foes.map(function(x){return {x:x,y:0,vx:0,vy:0,hp:cfg.fhp,f:-1,st:'w',t:rnd(.3,1),g:false,dead:0,fly:0}});
+    foes.forEach(function(e){var pl=platAt(e.x);e.y=pl?pl.y:H});
+    var barrels=[],bt=cfg.barrel?2:1e9,doorHits=0;
+    var keys={l:0,r:0,j:0,a:0},jp=0,ap=0;
+    function platAt(x){for(var i=0;i<plats.length;i++){var q=plats[i];if(x>=q.x-4&&x<=q.x+q.w+4)return q}return null}
+    function ground(o,prevY){
+      var top=null;
+      plats.concat(boxes).forEach(function(q){if(o.x>=q.x-5&&o.x<=q.x+q.w+5&&prevY<=q.y+1&&o.y>=q.y)top=top===null?q.y:Math.min(top,q.y)});
+      if(top!==null&&o.vy>=0){o.y=top;o.vy=0;o.g=true}else o.g=false;
+    }
+    function blockX(o,nx){for(var i=0;i<boxes.length;i++){var b=boxes[i];if(o.y>b.y+2&&nx>b.x-6&&nx<b.x+b.w+6)return o.x}return nx}
+    function kd(e){var k=e.key;if(k==='ArrowLeft'||k==='a'||k==='A')keys.l=1;else if(k==='ArrowRight'||k==='d'||k==='D')keys.r=1;else if(k===' '||k==='ArrowUp'||k==='w'||k==='W'){if(!keys.j)jp=1;keys.j=1}else if(k==='z'||k==='Z'||k==='x'||k==='X'||k==='j'||k==='J'){if(!keys.a)ap=1;keys.a=1}else return;e.preventDefault()}
+    function ku(e){var k=e.key;if(k==='ArrowLeft'||k==='a'||k==='A')keys.l=0;else if(k==='ArrowRight'||k==='d'||k==='D')keys.r=0;else if(k===' '||k==='ArrowUp'||k==='w'||k==='W')keys.j=0;else if(k==='z'||k==='Z'||k==='x'||k==='X'||k==='j'||k==='J')keys.a=0}
+    window.addEventListener('keydown',kd);window.addEventListener('keyup',ku);
+    var btns=[].slice.call(document.querySelectorAll('#mini [data-k]'));
+    function bd(e){e.preventDefault();var k=this.dataset.k;if(k==='j'&&!keys.j)jp=1;if(k==='a'&&!keys.a)ap=1;keys[k]=1;this.classList.add('on');try{this.setPointerCapture(e.pointerId)}catch(_){}}
+    function bu(e){keys[this.dataset.k]=0;this.classList.remove('on')}
+    btns.forEach(function(b){b.addEventListener('pointerdown',bd);b.addEventListener('pointerup',bu);b.addEventListener('pointercancel',bu);b.addEventListener('lostpointercapture',bu)});
+    function quit(){finish(false,'작전을 포기했어요')}
+    $('#mQuit').onclick=quit;
+    function finish(ok,t){if(over)return;over=true;res=ok;msg=t;msgT=9;draw();
+      setTimeout(function(){window.removeEventListener('keydown',kd);window.removeEventListener('keyup',ku);window.removeEventListener('resize',size);
+        btns.forEach(function(b){b.removeEventListener('pointerdown',bd);b.removeEventListener('pointerup',bu);b.removeEventListener('pointercancel',bu);b.removeEventListener('lostpointercapture',bu);b.classList.remove('on')});
+        $('#mQuit').onclick=null;ui.hidden=true;document.body.style.overflow='';done(ok)},1300)}
+    function hurt(from){if(p.inv>0)return;p.hp--;p.inv=1.1;p.vx=(p.x<from?-1:1)*170;p.vy=-220;p.g=false;fx.push({k:'hit',x:p.x,y:p.y-20,a:.3});if(p.hp<=0)finish(false,'쓰러졌어요… 작전 실패')}
+    function step(dt){
+      tt+=dt;time-=dt;if(time<=0)return finish(false,'시간이 다 됐어요… 작전 실패');
+      if(msgT>0)msgT-=dt;
+      p.inv=Math.max(0,p.inv-dt);p.pc=Math.max(0,p.pc-dt);p.pa=Math.max(0,p.pa-dt);
+      var mv=(keys.r?1:0)-(keys.l?1:0);
+      if(p.inv<.8){p.vx=mv*140;if(mv)p.f=mv}
+      if(jp&&p.g){p.vy=-470;p.g=false}jp=0;
+      if(ap&&p.pc<=0){p.pc=.32;p.pa=.18;
+        var hitAny=false;foes.forEach(function(e){if(e.dead)return;var dx=(e.x-p.x)*p.f;if(dx>-6&&dx<38&&Math.abs(e.y-p.y)<26){hitAny=true;e.hp--;e.vx=p.f*230;e.vy=-170;e.g=false;e.st='s';e.t=.5;fx.push({k:'hit',x:e.x,y:e.y-22,a:.25});
+          if(e.hp<=0){e.dead=1;if(cfg.train){e.fly=1;e.vy=-320;e.vx=p.f*260}}}});
+        if(cfg.door&&p.x>cfg.door-40){doorHits++;fx.push({k:'hit',x:cfg.door,y:p.y-24,a:.3});if(doorHits>=3)return finish(true,'금고를 열었어요! 작전 성공')}
+      }
+      ap=0;
+      var py=p.y;p.vy+=1400*dt;p.x=blockX(p,Math.max(8,Math.min(L-8,p.x+p.vx*dt)));p.y+=p.vy*dt;ground(p,py);
+      if(p.g)p.safe=p.x;
+      if(p.y>H+30){p.hp--;fx.push({k:'txt',x:p.x,y:H-40,t:'떨어졌어요!',a:1});if(p.hp<=0)return finish(false,'열차에서 떨어졌어요… 작전 실패');var pl=platAt(p.safe)||plats[0];p.x=Math.max(pl.x+10,Math.min(p.safe,pl.x+pl.w-10));p.y=pl.y-60;p.vy=0;p.inv=1.2}
+      foes.forEach(function(e){
+        if(e.fly){e.vy+=900*dt;e.x+=e.vx*dt;e.y+=e.vy*dt;return}
+        var ey=e.y;e.vy+=1400*dt;
+        if(!e.dead){
+          var dx=p.x-e.x,ad=Math.abs(dx);e.t-=dt;
+          if(e.st==='s'){if(e.t<=0)e.st='w'}
+          else if(ad<230&&Math.abs(p.y-e.y)<60){e.f=dx>0?1:-1;
+            if(e.st==='wind'){if(e.t<=0){if(ad<34&&Math.abs(p.y-e.y)<26)hurt(e.x);e.st='cool';e.t=cfg.cool}}
+            else if(e.st==='cool'){if(e.t<=0)e.st='w'}
+            else if(ad<30)  {e.st='wind';e.t=cfg.wind}
+            else{var nx=e.x+e.f*cfg.fspd*dt,pl=platAt(nx);if(pl&&Math.abs(pl.y-e.y)<4)e.x=nx}
+          }
+        }
+        if(e.st==='s'||e.dead){var nx2=e.x+e.vx*dt;e.vx*=Math.pow(.02,dt);var pl2=platAt(nx2);if(pl2||e.dead)e.x=nx2}
+        e.y+=e.vy*dt;ground(e,ey);if(e.y>H+40)e.fly=1;
+      });
+      if(cfg.barrel){bt-=dt;if(bt<=0&&p.x<cfg.door-200){bt=rnd(1.6,2.8);barrels.push({x:Math.min(L-20,p.x+W*.8),y:plats[0].y,r:0})}
+        barrels.forEach(function(b){b.x-=150*dt;b.r+=dt*8;if(!b.done&&Math.abs(b.x-p.x)<14&&p.y>b.y-18){b.done=1;hurt(b.x+20)}});
+        barrels=barrels.filter(function(b){return b.x>-30&&!b.done})}
+      fx.forEach(function(f){f.a-=dt;if(f.k==='txt')f.y-=dt*20});fx=fx.filter(function(f){return f.a>0});
+      if(cfg.train&&p.x>=cfg.goal)return finish(true,'기관차를 차지했어요! 금을 빼앗았어요');
+    }
+    function drawPerson(o,side,isP){
+      var name='hero1';
+      if(isP){if(p.pa>0)name='heroP';else if(!p.g)name='heroJ';else if(Math.abs(p.vx)>1)name=(Math.floor(tt*8)&1)?'hero2':'hero1'}
+      else{if(o.st==='wind')name='heroP';else if(o.dead)name='heroJ';else name=(Math.floor(tt*5+o.x)&1)?'hero2':'hero1'}
+      if(isP&&p.inv>0&&Math.floor(tt*16)&1)return;
+      var sx=Math.round(o.x-cam-18),sy=Math.round(o.y-45);
+      if(o.dead&&!o.fly){spr(ctx,'dead',side,sx-2,o.y-10,3);return}
+      spr(ctx,name,side,sx+(o.f<0?0:0),sy,3,o.f<0);
+      if(!isP&&o.st==='wind'){ctx.fillStyle='#ff5050';ctx.fillRect(sx+16,sy-10,4,6);ctx.fillRect(sx+16,sy-2,4,3)}
+    }
+    var cam=0;
+    function draw(){
+      cam=Math.max(0,Math.min(L-W,p.x-W*.38));
+      ctx.imageSmoothingEnabled=false;
+      cfg.bg(ctx,cam,tt,W,H);
+      cfg.world(ctx,cam,tt,W,H);
+      barrels.forEach(function(b){ctx.save();ctx.translate(Math.round(b.x-cam),b.y-12);ctx.rotate(Math.round(b.r*2)/2*Math.PI/2);spr(ctx,'barrel',null,-10,-12,3);ctx.restore()});
+      foes.forEach(function(e){drawPerson(e,enS,false)});
+      drawPerson(p,meS,true);
+      fx.forEach(function(f){ctx.globalAlpha=Math.min(1,f.a*4);if(f.k==='hit'){ctx.fillStyle='#fff3a0';ctx.fillRect(Math.round(f.x-cam)-6,Math.round(f.y)-6,12,12);ctx.fillStyle='#ff8a00';ctx.fillRect(Math.round(f.x-cam)-3,Math.round(f.y)-3,6,6)}else ptext(ctx,f.t,f.x-cam,f.y,14,'#ff5050','#1c1a2b');ctx.globalAlpha=1});
+      // HUD
+      ctx.fillStyle='rgba(28,26,43,.75)';ctx.fillRect(0,0,W,24);
+      for(var i=0;i<5;i++)spr(ctx,'heart',null,6+i*20,5,2,false),i>=p.hp&&(ctx.fillStyle='rgba(28,26,43,.7)',ctx.fillRect(6+i*20,5,14,12));
+      ptext(ctx,'⏱ '+Math.max(0,Math.ceil(time))+'초',W-8,17,13,'#ffe14a',null,'right');
+      var goal=cfg.goal||cfg.door;ctx.fillStyle='#0e0c1c';ctx.fillRect(120,8,W-210,8);ctx.fillStyle='#ffe14a';ctx.fillRect(121,9,(W-212)*Math.min(1,p.x/goal),6);
+      if(cfg.door&&p.x>cfg.door-60&&!over)ptext(ctx,'주먹으로 금고를 '+(3-doorHits)+'번 치세요!',W/2,48,15,'#ffe14a','#1c1a2b');
+      if(msgT>0&&msg){var bw=Math.min(W-30,ctx.measureText?440:440),my=over?H/2:46;ctx.fillStyle='#1c1a2b';ctx.fillRect(W/2-bw/2,my-18,bw,32);ctx.fillStyle='#efe3a0';ctx.fillRect(W/2-bw/2+3,my-15,bw-6,26);ctx.fillStyle='#1c1a2b';ctx.fillRect(W/2-bw/2+5,my-13,bw-10,22);var fs=over?15:13;ctx.font='700 '+fs+'px '+PXF;while(fs>9&&ctx.measureText(msg).width>bw-20){fs--;ctx.font='700 '+fs+'px '+PXF}ptext(ctx,msg,W/2,my+3,fs,over?(res?'#ffe14a':'#ff8080'):'#fff')}
+    }
+    function loop(ts){if(over)return;var dt=last?Math.min(.04,(ts-last)/1000):0;last=ts;step(dt);draw();if(!over)requestAnimationFrame(loop)}
+    draw();requestAnimationFrame(loop);
+  });
+}
+/* 열차 습격 무대 */
+function trainCfg(){
+  var cars=[],x=0;for(var i=0;i<5;i++){cars.push({x:x,w:i===4?250:220,y:178});x+=(i===4?250:220)+38}
+  var foes=[];cars.forEach(function(c,i){if(i===0)return;var n=i<2?1:2;for(var q=0;q<n;q++)foes.push(c.x+60+q*90)});
+  var L=cars[4].x+cars[4].w+10;
+  return {title:'🚂 금 수송 열차 습격',train:1,len:L,time:80,plats:cars,foes:foes,fhp:2,fspd:55,wind:.55,cool:.85,goal:cars[4].x+150,
+    hint:'점프로 칸을 건너고 주먹으로 경비병을 쓰러뜨려요',
+    bg:function(c,cam,t,W,H){
+      var bands=['#8fd3ff','#9fdcff','#b3e5ff','#c8eeff'];for(var i=0;i<4;i++){c.fillStyle=bands[i];c.fillRect(0,i*28,W,28)}
+      var o=(t*25+cam*.1)%160;c.fillStyle='#7d9cc0';for(var m=-1;m<5;m++){var mx=m*160-o;c.beginPath();c.moveTo(mx,150);c.lineTo(mx+80,80);c.lineTo(mx+160,150);c.fill()}
+      var o2=(t*90+cam*.3)%120;c.fillStyle='#4f9e3f';c.fillRect(0,140,W,60);c.fillStyle='#3e8a33';for(var h=-1;h<6;h++){c.fillRect(Math.round(h*120-o2),132,70,12);c.fillRect(Math.round(h*120-o2)+16,124,38,10)}
+      var o3=(t*420)%140;for(var q=-1;q<5;q++){var px=Math.round(q*140-o3+60);c.fillStyle='#6b4224';c.fillRect(px,110,4,70);c.fillRect(px-10,112,24,3)}
+      c.fillStyle='#8a7a5a';c.fillRect(0,236,W,34);var o4=(t*600)%16;c.fillStyle='#5b4a3a';for(var r=-1;r<W/16+1;r++)c.fillRect(Math.round(r*16-o4),246,8,6);c.fillStyle='#3a3a44';c.fillRect(0,244,W,3);c.fillRect(0,253,W,3);
+    },
+    world:function(c,cam,t,W,H){
+      cars.forEach(function(k,i){var x=Math.round(k.x-cam);if(x>W||x+k.w<-20)return;
+        if(i<4){c.fillStyle='#1c1a2b';c.fillRect(x,k.y,k.w,58);c.fillStyle=i===3?'#5b6b2a':'#9a3b2c';c.fillRect(x+3,k.y+3,k.w-6,52);c.fillStyle='rgba(0,0,0,.18)';for(var pl=x+14;pl<x+k.w-6;pl+=16)c.fillRect(pl,k.y+6,3,46);
+          c.fillStyle='#1c1a2b';c.fillRect(x+k.w/2-22,k.y+12,44,36);c.fillStyle=i===3?'#efe3a0':'#c96a4a';c.fillRect(x+k.w/2-19,k.y+15,38,30);
+          if(i===3)for(var s=0;s<3;s++)spr(c,'sack',null,x+k.w/2-20+s*13,k.y+28,2);
+          c.fillStyle='#1c1a2b';c.fillRect(x+k.w,k.y+40,44,5);}
+        else{c.fillStyle='#1c1a2b';c.fillRect(x,k.y,90,58);c.fillStyle='#3a3a44';c.fillRect(x+3,k.y+3,84,52);c.fillStyle='#ffe14a';c.fillRect(x+20,k.y+12,22,16);
+          c.fillStyle='#1c1a2b';c.fillRect(x+86,k.y+14,k.w-110,44);c.fillStyle='#2a2a33';c.fillRect(x+89,k.y+17,k.w-116,38);c.fillStyle='#c83c3c';c.fillRect(x+89,k.y+30,k.w-116,5);
+          var sx=x+k.w-60;c.fillStyle='#1c1a2b';c.fillRect(sx,k.y-26,20,40);c.fillStyle='#3a3a44';c.fillRect(sx+3,k.y-23,14,37);c.fillStyle='#1c1a2b';c.fillRect(sx-6,k.y-30,32,8);
+          for(var pf=0;pf<4;pf++){var a=((t*1.5+pf*.25)%1);c.globalAlpha=1-a;spr(c,'smoke',null,sx-Math.round(a*90),k.y-40-Math.round(a*40),3+pf%2);c.globalAlpha=1}
+          c.fillStyle='#c83c3c';c.beginPath();c.moveTo(x+k.w-24,k.y+58);c.lineTo(x+k.w+6,k.y+58);c.lineTo(x+k.w-24,k.y+30);c.fill();
+          ptext(c,'기관차',x+40,k.y+50,11,'#fff',null)}
+        var wy=k.y+58;for(var wx=x+16;wx<x+k.w-10;wx+=(i===4?44:k.w-52)){c.fillStyle='#1c1a2b';c.fillRect(wx,wy-4,22,14);c.fillStyle='#777';c.fillRect(wx+3,wy-1,16,8);c.fillStyle='#1c1a2b';var sp=Math.floor(t*20)%2;c.fillRect(wx+9+(sp?2:0),wy+1,4,4)}
+      });
+    }};
+}
+/* 요새 잠입 무대 */
+function fortCfg(n){
+  var L=1500,door=L-80,foes=[];for(var i=0;i<n;i++)foes.push(260+i*Math.floor((door-360)/Math.max(1,n-1)));
+  var boxes=[{x:200,w:36,y:192},{x:520,w:36,y:192},{x:556,w:36,y:166},{x:840,w:36,y:192},{x:1120,w:36,y:192}];
+  return {title:'🏰 요새 잠입, 금고 털기',len:L,time:80,plats:[{x:0,w:L,y:228}],boxes:boxes,foes:foes,fhp:2,fspd:62,wind:.42,cool:.7,door:door,barrel:1,
+    hint:'경비병은 주먹, 굴러오는 통은 점프! 끝의 금고를 3번 치세요',
+    bg:function(c,cam,t,W,H){
+      c.fillStyle='#6fb6e8';c.fillRect(0,0,W,60);
+      var o=Math.round(cam*.5)%32;
+      for(var y=40;y<228;y+=16)for(var x=-32;x<W+32;x+=32){var xx=x-o+((y/16)&1?16:0);c.fillStyle='#1c1a2b';c.fillRect(xx,y,32,16);c.fillStyle=hash(Math.floor((x+cam*.5)/32),y)<.15?'#7a7c88':'#8d8f9b';c.fillRect(xx+1,y+1,30,14)}
+      for(var b=0;b<W+64;b+=64){var bx=b-(Math.round(cam*.5)%64);c.fillStyle='#1c1a2b';c.fillRect(bx,28,24,14)}
+      var wo=Math.round(cam*.5)%200;for(var w=-1;w<4;w++){var wx=w*200-wo+60;c.fillStyle='#1c1a2b';c.fillRect(wx,90,26,40);c.fillStyle='#2b2744';c.fillRect(wx+3,93,20,34);
+        c.fillStyle='#6b4224';c.fillRect(wx+80,120,4,22);var fl=Math.floor(t*10)%2;c.fillStyle=fl?'#ffb020':'#ff5a20';c.fillRect(wx+78,112,8,8)}
+      c.fillStyle='#7a5a3a';c.fillRect(0,228,W,42);c.fillStyle='#6b4a2e';for(var d=0;d<W;d+=12)c.fillRect(d-(Math.round(cam)%12),236,6,4);
+    },
+    world:function(c,cam,t,W,H){
+      boxes.forEach(function(b){var x=Math.round(b.x-cam);c.fillStyle='#1c1a2b';c.fillRect(x,b.y,b.w,228-b.y);c.fillStyle='#b07a42';c.fillRect(x+3,b.y+3,b.w-6,228-b.y-6);c.fillStyle='#7a4e26';c.fillRect(x+3,b.y+(228-b.y)/2-1,b.w-6,3);c.fillRect(x+b.w/2-1,b.y+3,3,228-b.y-6)});
+      var dx=Math.round(door-cam);c.fillStyle='#1c1a2b';c.fillRect(dx-10,120,90,108);c.fillStyle='#4a4d5a';c.fillRect(dx-6,124,82,104);c.fillStyle='#6b6e7c';c.fillRect(dx+4,134,62,84);
+      c.fillStyle='#1c1a2b';c.fillRect(dx+30,166,12,12);c.fillStyle='#ffe14a';c.fillRect(dx+33,169,6,6);for(var r=0;r<4;r++){c.fillStyle='#1c1a2b';c.fillRect(dx+8,140+r*20,4,4);c.fillRect(dx+58,140+r*20,4,4)}
+      ptext(c,'금고',dx+35,114,13,'#ffe14a','#1c1a2b');
+    }};
+}
 
 /* ---------- 실시간 전투 ---------- */
 var UT={i:{hp:100,dmg:11,rng:34,spd:26,cost:2,mor:10},c:{hp:92,dmg:15,rng:22,spd:62,cost:3,mor:12},a:{hp:70,dmg:21,rng:175,spd:14,cost:3,mor:8}};
@@ -779,8 +996,16 @@ function aiSpend(s){
   }
   if(n)log(NM[s]+'이 병사 '+men(n)+'명을 새로 모았어요.');
 }
+function raidTarget(s){
+  var o=other(s),best=null;
+  S.rails.forEach(function(r){var q=r.split('-');if(S.own[q[0]]!==o||S.own[q[1]]!==o)return;
+    q.forEach(function(k){NB[k].concat([k]).forEach(function(n){var a=armyAt(n);if(a&&a.s===s&&!best)best=r})})});
+  return best;
+}
 async function aiTurn(){
   var s=S.ai;aiSpend(s);render();
+  var rt=raidTarget(s);
+  if(rt&&Math.random()<[.15,.3,.45][S.diff]){var q=rt.split('-'),lo=Math.min(S.gold[S.side],6+S.turn);if(lo>0){S.gold[S.side]-=lo;S.gold[s]+=lo;log('🚂 '+NM[s]+' 습격대가 '+T[q[0]].n+'–'+T[q[1]].n+' 철도에서 '+NM[S.side]+' 금 열차를 털었어요. 금 -'+lo)}}
   var list=S.armies.filter(function(a){return a.s===s&&!a.moved}).sort(function(x,y){return str(y)-str(x)});
   for(var n=0;n<list.length;n++){
     var a=list[n];if(S.over)break;if(S.armies.indexOf(a)<0||a.moved)continue;
@@ -836,6 +1061,7 @@ var RIVERS=[
  {w:1,p:[[700,150],[620,186],[548,212],[476,246],[404,282],[330,296]]},
  {w:1,p:[[600,330],[560,380],[505,440],[470,470],[430,445],[400,330]]}
 ];
+var SHIPAT={NY:[1010,250],NE:[1060,240],LA:[250,672],SC:[905,560],NC:[960,440],AL:[530,630],FL:[890,690]};
 var MTNS=[[684,262],[628,312],[602,440],[724,470],[560,300],[744,385]];
 function segDist(px,py,a,b){var dx=b.x-a.x,dy=b.y-a.y,t=((px-a.x)*dx+(py-a.y)*dy)/(dx*dx+dy*dy);t=Math.max(0,Math.min(1,t));var x=a.x+dx*t-px,y=a.y+dy*t-py;return Math.sqrt(x*x+y*y)}
 function buildMap(){
@@ -927,6 +1153,8 @@ function drawMap(){
     var ns=Math.round((t.n.length>5?16:18)*Math.min(LS,t.n.length>5?1.35:1.6));ptext(c,t.n,t.x,t.y+28+ns,ns,'#ffffff','#1c1a2b');
     if(k===selK)brackets(c,t.x,t.y-6,52,phase?'#fff':'#ffe14a');
   });
+  (S.ships||[]).forEach(function(k){var sp=SHIPAT[k];if(sp)spr(c,'ship',S.own[k],sp[0]-24,sp[1]-18+(phase?2:0),3)});
+  (S.storm||[]).forEach(function(k){var t=T[k];c.globalAlpha=.92;spr(c,'cloud',null,t.x-42,t.y-70,5);c.globalAlpha=1;if(phase){c.fillStyle='rgba(255,255,255,.18)';drawRegion(c,k,'rgba(255,255,255,.25)',0)}});
   // 날짜 띠
   var bx=12,by=MH-46;c.fillStyle='#1c1a2b';c.fillRect(bx,by,380,40);c.fillStyle='#efe3a0';c.fillRect(bx+4,by+4,372,32);c.fillStyle='#1c1a2b';c.fillRect(bx+8,by+8,364,24);
   spr(c,S.side==='U'?'flagU':'flagC',S.side,bx+16,by+8,2);
@@ -940,6 +1168,7 @@ function render(){
   $('#me').innerHTML='<i style="background:'+(S.side==='U'?'#2f55c8':'#c83c3c')+'"></i>'+NM[S.side]+' · '+['쉬움','보통','어려움'][S.diff];
   $('#gold').innerHTML='💰 금 '+S.gold[S.side]+' <small>(턴마다 +'+income(S.side)+')</small>';
   $('#bEnd').disabled=busy||!!S.over;
+  $('#bRaid').hidden=!(S.raid!==S.turn&&!busy&&!S.over&&raidTarget(S.side));
   $('#bEnd').textContent=busy?NM[S.ai]+' 차례…':'턴 끝내기';
   $('#log').innerHTML=S.log.slice(0,14).map(function(t){return '<li>'+t+'</li>'}).join('');
   renderInfo();
@@ -999,6 +1228,16 @@ $('#map').addEventListener('click',async function(e){
   }
   selK=bk===selK&&!(armyAt(bk))?null:bk;mode=null;render();
 });
+$('#bRaid').addEventListener('click',function(){
+  if(!S||busy||S.over||S.raid===S.turn)return;var rt=raidTarget(S.side);if(!rt)return;var q=rt.split('-'),en=S.ai;
+  openModal('<h3>🚂 금 수송 열차 습격</h3><p>'+NM[en]+' 금 수송 열차가 '+T[q[0]].n+'–'+T[q[1]].n+' 철도를 달리고 있어요.</p><p>열차 지붕을 달려 경비병을 쓰러뜨리고 맨 앞 기관차까지 가면 실려 있는 금을 빼앗아요. 칸 사이에서 떨어지거나 시간이 다 되면 실패예요. 습격은 한 턴에 한 번이에요.</p><div class="btns"><button class="btn" data-m="go">습격 시작</button><button class="btn sub" data-m="no">다음에</button></div>',async function(m){
+    if(m!=='go')return;S.raid=S.turn;busy=true;render();
+    var ok=await brawl(trainCfg());busy=false;
+    if(ok){var loot=Math.max(10,Math.min(S.gold[en],14+S.turn*2));S.gold[en]=Math.max(0,S.gold[en]-loot);S.gold[S.side]+=loot;S.st.raid=(S.st.raid||0)+1;log('🚂 금 열차 습격 성공! 금 '+loot+'을 빼앗았어요.')}
+    else log('🚂 금 열차 습격에 실패했어요.');
+    save();render();
+  });
+});
 $('#bEnd').addEventListener('click',async function(){
   if(!S||busy||S.over)return;
   busy=true;selK=null;mode=null;render();
@@ -1019,7 +1258,7 @@ $('#bStart').addEventListener('click',function(){newGame(pSide,pDiff);show()});
 $('#bLoad').addEventListener('click',function(){try{S=JSON.parse(localStorage.getItem(SAVE))}catch(e){S=null}if(S&&!S.over)show()});
 if(document.fonts&&document.fonts.load)document.fonts.load('700 16px Galmuri11').then(function(){_sc={};render()}).catch(function(){});
 try{var sv=JSON.parse(localStorage.getItem(SAVE)||'null');if(sv&&sv.v===1&&!sv.over){$('#bLoad').hidden=false;$('#bLoad').textContent='이어하기 ('+NM[sv.side]+', '+(1861+Math.floor(sv.turn/4))+'년 '+SEASON[sv.turn%4]+')'}}catch(e){}
-window.__cw={get S(){return S},autoBattle:autoBattle};
+window.__cw={get S(){return S},autoBattle:autoBattle,brawl:brawl,trainCfg:trainCfg,fortCfg:fortCfg,render:render};
 })();
 </script>
 </body>
