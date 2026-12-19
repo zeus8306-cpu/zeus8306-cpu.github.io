@@ -45,6 +45,9 @@ h2.sec a.more:hover{color:var(--ac)}
 .cat li a:hover::after{border-color:var(--ac);right:11px}
 .cat li a b{display:block;font-size:17px;font-weight:700;letter-spacing:-.03em}
 .cat li a span{display:block;font-size:14px;color:var(--mut);line-height:1.55;margin-top:2px}
+.cat.wide{grid-column:1/-1;scroll-margin-top:80px}
+.cat.wide ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 8px}
+@media(max-width:760px){.cat.wide ul{grid-template-columns:minmax(0,1fr)}}
 .tag{font-style:normal;display:inline-block;font-size:11.5px;font-weight:700;background:var(--soft);color:var(--ac);padding:2px 7px;border-radius:6px;margin-left:7px;vertical-align:2px;letter-spacing:0}
 .nores{display:none;color:var(--mut);margin:16px 0}
 .tabs{display:flex;gap:8px;overflow-x:auto;margin:16px 0 0;padding-bottom:2px;scrollbar-width:none}
@@ -76,7 +79,7 @@ h2.sec a.more:hover{color:var(--ac)}
 <meta name="google-adsense-account" content="ca-pub-1412272023846411">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1412272023846411" crossorigin="anonymous"></script>
 </head><body>
-<header class="gnb"><div class="gnb-in"><a class="gnb-logo" href="/">생활 계산기 모음</a><nav><a href="/" aria-current="page">홈</a><a href="/#calc">계산기</a><a href="/news/">경제 뉴스</a><a href="/quiz/">경제 퀴즈</a><a href="/house-game/">게임</a></nav></div></header>
+<header class="gnb"><div class="gnb-in"><a class="gnb-logo" href="/">생활 계산기 모음</a><nav><a href="/" aria-current="page">홈</a><a href="/#calc">계산기</a><a href="/news/">경제 뉴스</a><a href="/quiz/">경제 퀴즈</a><a href="/#games">게임</a></nav></div></header>
 <main class="wrap">
 
 <section class="hero">
@@ -115,6 +118,13 @@ h2.sec a.more:hover{color:var(--ac)}
     <ul>
       <li><a href="/quiz/" data-k="경제 퀴즈 상식 문제"><b>오늘의 경제 퀴즈<em class="tag">매일</em></b><span>매일 아침 뉴스로 만든 5문제. 1분 만에 풀고 연속 기록에 도전하세요.</span></a></li>
       <li><a href="/news/" data-k="경제 부동산 뉴스 금리 청약"><b>오늘의 경제·부동산 뉴스<em class="tag">매일</em></b><span>금리, 청약, 월급, 육아휴직 소식을 주제별로 정리해요.</span></a></li>
+    </ul>
+  </div>
+  <div class="cat wide" id="games">
+    <h3><i>🎮</i>게임</h3>
+    <ul>
+      <li><a href="/civil-war/" data-k="남북전쟁 전략 게임 북군 남군 턴제 실시간 전투 시뮬레이션 전쟁 무료 웹게임"><b>남북전쟁 전략 게임 1861<em class="tag">새 게임</em></b><span>북군이나 남군을 골라 지도에서 군대를 옮기고, 부딪치면 보병·기병·포병을 직접 지휘해요.</span></a></li>
+      <li><a href="/house-game/" data-k="내집마련 아파트 부동산 집값 저축 게임 시뮬레이터"><b>내 집 마련 시뮬레이터<em class="tag">게임</em></b><span>연봉과 저축률을 정하고 1년씩 넘기며, 몇 살에 서울 아파트를 살 수 있는지 확인해요.</span></a></li>
     </ul>
   </div>
 </div>
