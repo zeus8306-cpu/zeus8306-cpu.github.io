@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>결혼 vs 비혼 인생 비용 시뮬레이터 | 65살 내 자산은 어느 쪽이 많을까</title>
+<link rel="canonical" href="https://zeus.ai.kr/marriage-vs-single/">
+<meta name="description" content="나이, 연봉, 자산만 넣으면 결혼한 인생과 혼자 사는 인생을 65살까지 나란히 돌려 봐요. 결혼 비용, 생활비, 자녀 양육비·사교육·등록금, 육아휴직 급여, 2027년 아이맞이지원금·아동기본수당까지 실제 통계로 연도별 비교.">
+<meta property="og:title" content="결혼 vs 비혼, 65살 통장은 어느 쪽이 두둑할까?">
+<meta property="og:description" content="두 인생을 나란히 돌려 결혼 비용, 생활비, 양육비, 지원금, 노후 자산을 비교해 보세요. 실제 통계 기준.">
+<meta property="og:url" content="https://zeus.ai.kr/marriage-vs-single/">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://zeus.ai.kr/og/marriage-vs-single.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:site_name" content="생활 계산기 모음">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"결혼 vs 비혼 인생 비용 시뮬레이터","url":"https://zeus.ai.kr/marriage-vs-single/","applicationCategory":"FinanceApplication","operatingSystem":"Web","inLanguage":"ko","offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"결혼하는 데 평균 얼마가 드나요?","acceptedAnswer":{"@type":"Answer","text":"결혼정보회사 듀오의 2026 결혼비용 실태 보고서(최근 2년 내 결혼한 1,000명)에 따르면 총 3억 8,113만 원이고, 이 중 신혼집이 3억 2,201만 원, 예식홀·혼수·예단·신혼여행·예물·스드메·이바지가 5,912만 원이에요. 신혼집은 집이나 보증금이라는 자산으로 남기 때문에 이 시뮬레이터는 5,912만 원만 비용으로 봐요."}},
+{"@type":"Question","name":"아이 한 명 키우는 데 얼마가 드나요?","acceptedAnswer":{"@type":"Answer","text":"영유아 가구 월 양육비 111.6만 원(2024 전국보육실태조사), 3인·2인 가구 소비지출 차이 119.2만 원(2025 가계동향) 등을 쓰면 첫째를 22살까지 키우는 데 사교육 평균, 대학 등록금 포함 약 3억 원대가 나와요. 시뮬레이터에서 사교육·등록금 조건을 바꿔 볼 수 있어요."}},
+{"@type":"Question","name":"2027년에 태어나는 아이는 어떤 지원을 받나요?","acceptedAnswer":{"@type":"Answer","text":"2026년 12월 국회를 통과한 2027년 예산에 따르면 2027년 1월 이후 출생아는 아이맞이지원금(첫째 1,000만·둘째 1,200만·셋째 이상 1,500만 원)과 아동기본수당(월 20만 원, 단계적으로 13세 미만까지), 0~1세 가정양육 시 월 30만 원 추가를 받아요. 아동수당법 개정이 남아 있어 금액이 바뀔 수 있어요."}}
+]}</script>
+<meta name="google-adsense-account" content="ca-pub-1412272023846411">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1412272023846411" crossorigin="anonymous"></script>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700&display=swap">
+<link rel="stylesheet" href="/assets/site.css">
+<style>
+:root{--so:#ff7a3d;--so-soft:#fff1e8;--ma:var(--ac);--ma-soft:var(--soft)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--so:#ff9a63;--so-soft:#33231a}}
+:root[data-theme=dark]{--so:#ff9a63;--so-soft:#33231a}
+a{color:var(--ac)}
+.wrap{max-width:var(--w);margin:0 auto;padding:0 20px}
+.serif{font-family:var(--serif);letter-spacing:-.035em}
+.num{font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+
+/* 히어로 */
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:24px;align-items:center;padding:48px 0 12px}
+.hero h1{font-size:clamp(32px,5vw,52px);line-height:1.18;margin:0 0 16px;letter-spacing:-.045em}
+.hero h1 .so{color:var(--so)}.hero h1 .ma{color:var(--ma)}
+.hero p{margin:0;color:var(--sub);font-size:17px;max-width:32em}
+.hero .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:18px}
+.hero .chips span{font-size:13px;font-weight:600;color:var(--sub);background:var(--card);padding:6px 11px;border-radius:999px;box-shadow:var(--sh)}
+.fork{width:100%;height:auto;display:block}
+.fork .road{fill:none;stroke-width:10;stroke-linecap:round;stroke-dasharray:var(--len);stroke-dashoffset:var(--len);animation:draw 1.6s cubic-bezier(.6,.05,.3,1) forwards}
+.fork .road.s{stroke:var(--so);animation-delay:.9s}.fork .road.m{stroke:var(--ma);animation-delay:.9s}.fork .road.c{stroke:var(--ink);animation-duration:.9s}
+.fork .pin{opacity:0;animation:pop .5s cubic-bezier(.3,1.6,.5,1) forwards}
+.fork text{font-family:var(--font);font-weight:700;fill:var(--ink)}
+.fork .lbl{font-size:17px}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes pop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:scale(1)}}
+.fork .pin{transform-box:fill-box;transform-origin:center}
+
+/* 입력 */
+.setup{margin-top:28px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.box{background:var(--card);border-radius:var(--r);padding:24px;box-shadow:var(--sh)}
+.box h2{font-size:19px;margin:0 0 4px;display:flex;align-items:center;gap:10px}
+.box h2 i{font-style:normal;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-size:18px;background:var(--fill)}
+.box.so h2 i{background:var(--so-soft)}.box.ma h2 i{background:var(--ma-soft)}
+.box>p.d{margin:0 0 16px;color:var(--mut);font-size:14px}
+.box.ma{grid-column:span 2}
+.box.ma .g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px}
+.f{margin-bottom:16px}
+.f:last-child{margin-bottom:0}
+.f label,.f .lbl{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-weight:700;font-size:14.5px;margin-bottom:7px}
+.f label output,.f .lbl output{color:var(--ac);font-variant-numeric:tabular-nums}
+.f .hint{font-size:12.5px;color:var(--mut);margin-top:5px;line-height:1.5}
+.unit{position:relative}
+.unit span{position:absolute;right:14px;top:50%;transform:translateY(-50%);color:var(--mut);font-weight:600;font-size:15px;pointer-events:none}
+.unit input{width:100%;font:inherit;font-size:18px;font-weight:700;padding:11px 56px 11px 14px;border:2px solid transparent;border-radius:13px;background:var(--fill);color:var(--ink);min-height:50px;font-variant-numeric:tabular-nums;transition:border-color .15s,background .15s}
+.unit input:focus{outline:none;border-color:var(--ac);background:var(--card)}
+input[type=range]{width:100%;accent-color:var(--ac);margin:4px 0 0}
+.seg{display:grid;grid-template-columns:repeat(var(--n,2),minmax(0,1fr));gap:4px;background:var(--fill);border-radius:13px;padding:4px}
+.seg button{font:inherit;font-weight:600;font-size:14px;padding:7px 2px;min-height:46px;border:0;border-radius:10px;background:transparent;color:var(--sub);cursor:pointer;line-height:1.25;transition:background .15s,color .15s}
+.seg button small{display:block;font-weight:500;font-size:11.5px;color:var(--mut)}
+.seg button:hover{color:var(--ink)}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);font-weight:700;box-shadow:0 1px 3px rgba(17,24,39,.12)}
+.seg button[aria-pressed=true] small{color:var(--ac)}
+.seg button:disabled{opacity:.35;cursor:not-allowed}
+.go{grid-column:1/-1;display:flex;gap:10px;align-items:center}
+.big-btn{flex:1;font:inherit;font-size:18px;font-weight:700;padding:16px 24px;min-height:60px;border:0;border-radius:16px;color:#fff;cursor:pointer;background:linear-gradient(90deg,var(--so),var(--ma));box-shadow:0 10px 24px rgba(47,107,242,.22);transition:transform .1s,filter .15s}
+.big-btn:hover{filter:brightness(1.05)}.big-btn:active{transform:scale(.99)}
+.btn{font:inherit;font-weight:700;font-size:15px;padding:12px 18px;min-height:50px;border:0;border-radius:14px;background:var(--card);color:var(--ink);cursor:pointer;box-shadow:var(--sh);transition:background .15s}
+.btn:hover{background:var(--fill)}
+.btn.pri{background:var(--ink);color:var(--card)}
+.btn.pri:hover{background:var(--sub)}
+
+/* 무대: 두 인생이 나란히 */
+#stage{scroll-margin-top:70px;margin-top:40px}
+.ticker{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+.ticker .age{font-family:var(--serif);font-size:clamp(40px,6vw,64px);font-weight:700;line-height:1;letter-spacing:-.05em}
+.ticker .age small{font-size:.4em;color:var(--mut);margin-left:4px;font-family:var(--font);font-weight:600;letter-spacing:0}
+.ticker .ctl{display:flex;gap:6px}
+.ticker .ctl .btn{min-height:42px;padding:8px 14px;font-size:14px}
+.lifebar{height:8px;border-radius:999px;background:var(--fill2);overflow:hidden;margin-bottom:16px}
+.lifebar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--so),var(--ma));border-radius:999px;transition:width .3s linear}
+.lanes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.lanes .chartbox{grid-column:1/-1;order:3;margin-top:0}
+@media(min-width:1000px){.lanes{grid-template-columns:minmax(0,1fr) minmax(0,1.45fr) minmax(0,1fr)}.lanes .chartbox{grid-column:auto;order:0;display:flex;flex-direction:column;justify-content:center}.lanes .chartbox .top{flex-direction:column;align-items:flex-start}.lane .money{font-size:32px}}
+.lane{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:20px 20px 14px;position:relative;overflow:hidden}
+.lane::before{content:"";position:absolute;inset:0 0 auto;height:5px;background:var(--c)}
+.lane.so{--c:var(--so);--cs:var(--so-soft)}.lane.ma{--c:var(--ma);--cs:var(--ma-soft)}
+.lane h3{margin:0;font-size:15px;color:var(--c);font-weight:800;display:flex;justify-content:space-between;gap:8px}
+.lane h3 span{color:var(--mut);font-weight:600;font-size:13px}
+.fam{font-size:30px;height:44px;margin:8px 0 2px;display:flex;gap:2px;align-items:flex-end;letter-spacing:0}
+.fam span{display:inline-block;animation:pop .45s cubic-bezier(.3,1.6,.5,1)}
+.fam span.k{font-size:.72em}
+.lane .money{font-family:var(--serif);font-weight:700;font-size:clamp(26px,4.2vw,40px);line-height:1.15;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.lane .money.neg{color:var(--no)}
+.lane .cap{font-size:13px;color:var(--mut);margin:2px 0 12px}
+.feed{list-style:none;margin:0;padding:0;height:178px;overflow:hidden;position:relative}
+.feed::after{content:"";position:absolute;inset:auto 0 0;height:40px;background:linear-gradient(transparent,var(--card))}
+.feed li{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:12px;background:var(--fill);margin-bottom:6px;animation:slide .45s cubic-bezier(.2,.9,.3,1)}
+.feed li b{font-size:12px;color:var(--mut);min-width:2.6em;padding-top:2px;font-variant-numeric:tabular-nums}
+.feed li div{font-size:14.5px;font-weight:700;line-height:1.4}
+.feed li div small{display:block;font-weight:500;color:var(--sub);font-size:12.5px}
+.feed li.hot{background:var(--cs)}
+@keyframes slide{from{opacity:0;transform:translateY(-14px) scale(.97)}to{opacity:1;transform:none}}
+.chartbox{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:18px 18px 10px;margin-top:14px;position:relative}
+.chartbox .top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.legend{font-size:13px;color:var(--sub);display:flex;gap:4px 14px;flex-wrap:wrap}
+.legend span::before{content:"";display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:6px;vertical-align:3px;background:var(--c)}
+.legend span.dash::before{background:repeating-linear-gradient(90deg,var(--c) 0 4px,transparent 4px 7px)}
+.mini-seg{display:inline-flex;background:var(--fill);border-radius:10px;padding:3px;gap:2px}
+.mini-seg button{font:inherit;font-size:13px;font-weight:600;border:0;background:transparent;color:var(--sub);padding:6px 10px;border-radius:8px;cursor:pointer}
+.mini-seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(17,24,39,.12)}
+svg text{font-family:var(--font)}
+.chart svg{width:100%;height:auto;display:block;overflow:visible}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--card);font-size:13px;padding:8px 12px;border-radius:10px;line-height:1.55;white-space:nowrap;display:none;z-index:3;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+
+/* 결과 */
+#result{margin-top:40px;scroll-margin-top:70px}
+.verdict{background:var(--card);border-radius:24px;box-shadow:var(--sh);padding:30px;position:relative;overflow:hidden}
+.verdict .kick{font-size:14px;font-weight:700;color:var(--mut)}
+.verdict h2{font-size:clamp(24px,3.4vw,34px);line-height:1.3;margin:6px 0 20px;letter-spacing:-.04em}
+.vs{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:16px;align-items:stretch}
+.vs .side{border-radius:18px;padding:20px 22px;background:var(--cs);color:var(--ink)}
+.vs .side.so{--c:var(--so);--cs:var(--so-soft)}.vs .side.ma{--c:var(--ma);--cs:var(--ma-soft)}
+.vs .side p{margin:0;font-size:14px;font-weight:700;color:var(--c)}
+.vs .side strong{display:block;font-family:var(--serif);font-size:clamp(30px,5vw,50px);line-height:1.15;letter-spacing:-.045em;margin:4px 0 2px;font-variant-numeric:tabular-nums}
+.vs .side small{font-size:13px;color:var(--sub)}
+.vs .mid{display:grid;place-items:center;font-family:var(--serif);font-weight:700;color:var(--mut);font-size:20px}
+.bal{margin-top:18px;height:14px;border-radius:999px;background:var(--fill);display:flex;overflow:hidden}
+.bal i{display:block;height:100%;transition:width 1s cubic-bezier(.2,.9,.3,1)}
+.bal i.s{background:var(--so)}.bal i.m{background:var(--ma)}
+.vnote{margin:14px 0 0;color:var(--sub);font-size:15px}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:14px}
+.cards div{background:var(--card);border-radius:18px;box-shadow:var(--sh);padding:18px}
+.cards p{margin:0;font-size:13px;color:var(--mut);font-weight:600}
+.cards b{display:block;font-family:var(--serif);font-size:22px;letter-spacing:-.04em;margin:4px 0 2px;font-variant-numeric:tabular-nums}
+.cards span{font-size:12.5px;color:var(--sub);line-height:1.5;display:block}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px}
+.panel{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:24px}
+.panel h3{margin:0 0 4px;font-size:18px;font-family:var(--serif);letter-spacing:-.03em}
+.panel>p.d{margin:0 0 16px;font-size:13.5px;color:var(--mut)}
+/* 차이 분해(폭포) */
+.wf{display:grid;gap:7px}
+.wf .row{display:grid;grid-template-columns:8.2em minmax(0,1fr) 6.6em;gap:10px;align-items:center;font-size:14px}
+.wf .row .t{font-weight:600;color:var(--sub)}
+.wf .row .v{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.wf .track{position:relative;height:22px}
+.wf .track i{position:absolute;top:0;bottom:0;border-radius:6px;transition:left .8s,width .8s}
+.wf .row.plus i{background:var(--ok)}.wf .row.minus i{background:var(--no)}
+.wf .row.sum i{background:var(--ink)}
+.wf .row.base i{background:var(--so)}.wf .row.end i{background:var(--ma)}
+.wf .row.sum .t,.wf .row.base .t,.wf .row.end .t{color:var(--ink);font-weight:800}
+.wf .zero{position:absolute;top:-4px;bottom:-4px;width:1px;background:var(--ln)}
+/* 영수증 */
+.rc{font-size:14.5px}
+.rc .cols{display:grid;grid-template-columns:minmax(0,1fr) 6.8em 6.8em;gap:6px;padding:9px 0;border-bottom:1px dashed var(--ln);align-items:baseline}
+.rc .cols:last-child{border-bottom:0}
+.rc .cols span:nth-child(n+2){text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.rc .hd span{font-size:12.5px;color:var(--mut);font-weight:700!important}
+.rc .hd span:nth-child(2){color:var(--so)}.rc .hd span:nth-child(3){color:var(--ma)}
+.rc .tot{border-top:2px solid var(--ink);border-bottom:0;padding-top:12px;margin-top:4px;font-weight:800}
+.rc .tot span{font-family:var(--serif);font-size:16px;font-weight:700!important}
+.rc .m{color:var(--no)}.rc .p{color:var(--ok)}
+/* 자녀 수별 */
+.kb{display:grid;gap:10px}
+.kb .row{display:grid;grid-template-columns:5.2em minmax(0,1fr) 5.4em;gap:10px;align-items:center;font-size:14px}
+.kb .row .t{font-weight:700}
+.kb .bar{height:26px;background:var(--fill);border-radius:8px;overflow:hidden}
+.kb .bar i{display:block;height:100%;border-radius:8px;background:var(--ma);transition:width .9s cubic-bezier(.2,.9,.3,1)}
+.kb .row.solo .bar i{background:var(--so)}
+.kb .row.cur .t::after{content:" ●";color:var(--ma);font-size:10px;vertical-align:2px}
+.kb .row .v{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.share{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.heart{margin-top:14px;background:var(--card);border-radius:var(--r);padding:22px 24px;box-shadow:var(--sh);display:flex;gap:14px;align-items:flex-start}
+.heart i{font-style:normal;font-size:26px}
+.heart p{margin:0;color:var(--sub);font-size:15px}
+.heart b{color:var(--ink)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--card);padding:12px 20px;border-radius:12px;font-weight:600;z-index:70;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}
+.links a{display:block;background:var(--card);border-radius:18px;padding:18px 20px;color:var(--ink);text-decoration:none;box-shadow:var(--sh);transition:transform .15s}
+.links a:hover{transform:translateY(-2px)}
+.links a b{display:block;font-family:var(--serif);font-size:16px;letter-spacing:-.03em}
+.links a span{font-size:13.5px;color:var(--ac);font-weight:600}
+
+/* 기준·출처 */
+section.band{background:var(--card);border-radius:var(--r);padding:32px;margin:40px auto 0;max-width:calc(var(--w) - 40px);box-shadow:var(--sh)}
+section.band h2{font-size:22px;margin:0 0 16px}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.rules>div{background:var(--fill);border-radius:16px;padding:18px 20px}
+.rules h3{margin:0 0 6px;font-size:15.5px}
+.rules p{margin:0;color:var(--sub);font-size:14.5px}
+.src{margin:20px 0 0;padding-left:1.2em;color:var(--sub);font-size:14px}
+.src li{margin-bottom:4px}
+.faq details{border-bottom:1px solid var(--ln);padding:14px 0}
+.faq summary{cursor:pointer;font-weight:700;font-size:16px}
+.faq details p{margin:10px 0 0;color:var(--sub)}
+footer{max-width:calc(var(--w) - 40px);margin:48px auto 0;padding:28px 0 44px;border-top:1px solid var(--ln);font-size:14px;color:var(--mut)}
+footer p{margin:0 0 6px}
+footer a{color:var(--sub)}
+
+@media(max-width:900px){.setup{grid-template-columns:minmax(0,1fr)}.box.ma{grid-column:auto}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:minmax(0,1fr)}.links{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){
+  #stage,#result{scroll-margin-top:104px}
+  .hero{grid-template-columns:minmax(0,1fr);padding-top:28px;gap:8px}.hero .art{order:-1;max-width:420px}
+  .box{padding:20px}.box.ma .g{grid-template-columns:minmax(0,1fr)}
+  .lanes{gap:8px}.lane{padding:16px 12px 10px}.fam{font-size:22px;height:34px}
+  .lanes .chartbox .legend{display:none}.feed{height:128px}.feed li div small{display:none}.lane .cap{font-size:12px;margin-bottom:8px}.lane .money{font-size:30px}.feed li{flex-direction:column;gap:0;padding:7px 8px}.feed li div{font-size:13px}
+  .vs{grid-template-columns:minmax(0,1fr);gap:8px}.vs .mid{font-size:15px}
+  .verdict{padding:22px}.panel{padding:20px}
+  .wf .row{grid-template-columns:6.6em minmax(0,1fr) 5.8em;font-size:13px;gap:6px}
+  .rc .cols{grid-template-columns:minmax(0,1fr) 5.8em 5.8em;font-size:13.5px}
+  section.band{padding:22px 18px;margin-inline:12px}footer{margin-inline:20px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.fork .road{stroke-dashoffset:0}.fork .pin{opacity:1}}
+</style>
+</head>
+<body>
+<header class="gnb"><div class="gnb-in"><a class="gnb-logo" href="/">생활 계산기 모음</a><nav><a href="/">홈</a><a href="/#calc" aria-current="page">계산기</a><a href="/news/">경제 뉴스</a><a href="/quiz/">경제 퀴즈</a><a href="/#games">게임</a></nav></div></header>
+<main class="wrap">
+
+<section class="hero">
+  <div>
+    <h1><span class="so">혼자인 나</span>와 <span class="ma">결혼한 나</span>,<br>65살 통장은 얼마일까</h1>
+    <p>같은 사람이 두 갈래 길을 동시에 걷는다면? 나이, 연봉, 자산만 넣으면 두 인생을 1년씩 나란히 돌려서 결혼 비용, 생활비, 아이 키우는 돈, 나라 지원금, 노후 자산까지 비교해 드려요.</p>
+    <div class="chips"><span>듀오 2026 결혼비용</span><span>통계청 가계동향 2025</span><span>사교육비 조사 2025</span><span>2027 아이맞이지원금</span></div>
+  </div>
+  <div class="art" aria-hidden="true">
+    <svg class="fork" viewBox="0 0 460 300">
+      <path class="road c" style="--len:130" d="M30 150 H150"/>
+      <path class="road s" style="--len:330" d="M150 150 C220 150 230 70 300 64 S400 60 430 60"/>
+      <path class="road m" style="--len:330" d="M150 150 C220 150 230 230 300 236 S400 240 430 240"/>
+      <g class="pin" style="animation-delay:.6s"><circle cx="150" cy="150" r="17" fill="var(--card)" stroke="var(--ink)" stroke-width="4"/><text x="150" y="157" text-anchor="middle" font-size="18">?</text></g>
+      <g class="pin" style="animation-delay:2.1s"><circle cx="430" cy="60" r="26" fill="var(--so)"/><text x="430" y="70" text-anchor="middle" font-size="26">🧑</text></g>
+      <g class="pin" style="animation-delay:2.3s"><circle cx="430" cy="240" r="26" fill="var(--ma)"/><text x="430" y="250" text-anchor="middle" font-size="24">👨‍👩‍👧</text></g>
+      <text class="lbl" x="300" y="44" text-anchor="middle" fill="var(--so)" style="fill:var(--so)">혼자 사는 길</text>
+      <text class="lbl" x="300" y="276" text-anchor="middle" style="fill:var(--ma)">결혼하는 길</text>
+      <text x="30" y="132" font-size="14" style="fill:var(--mut)">지금의 나</text>
+    </svg>
+  </div>
+</section>
+
+<form class="setup" id="setup" onsubmit="return false">
+  <div class="box so">
+    <h2><i>🧑</i>지금의 나</h2>
+    <p class="d">두 인생 모두 여기서 출발해요.</p>
+    <div class="f"><label for="age">나이</label><div class="unit"><input id="age" type="number" inputmode="numeric" min="20" max="50" value="30"><span>살</span></div></div>
+    <div class="f"><label for="sal">연봉 (세전)</label><div class="unit"><input id="sal" type="number" inputmode="numeric" min="0" step="100" value="4000"><span>만원</span></div></div>
+    <div class="f"><label for="asset">지금 모은 돈</label><div class="unit"><input id="asset" type="number" inputmode="numeric" step="100" value="3000"><span>만원</span></div></div>
+    <div class="f"><label for="live">혼자 살 때 월 생활비 <output id="liveV">180만원</output></label><input id="live" type="range" min="100" max="400" step="10" value="180"><div class="hint">1인 가구 평균 179.9만원(주거·식비 등, 저축 제외). 결혼하면 같은 수준으로 둘이 사는 비용(평균 1.54배)을 써요.</div></div>
+    <div class="f"><label for="ret">은퇴 나이 <output id="retV">60살</output></label><input id="ret" type="range" min="50" max="65" step="1" value="60"></div>
+    <div class="f"><label for="rr">투자 수익률 (물가 뺀) <output id="rrV">2.0%</output></label><input id="rr" type="range" min="0" max="6" step="0.5" value="2"><div class="hint">모든 금액은 지금(2026년) 돈 가치예요. 예금 위주면 1% 안팎.</div></div>
+  </div>
+
+  <div class="box ma">
+    <h2><i>💍</i>결혼한다면</h2>
+    <p class="d">배우자도 지금 나와 같은 나이라고 가정해요.</p>
+    <div class="g">
+      <div>
+        <div class="f"><label for="mAge">결혼 나이 <output id="mAgeV">32살</output></label><input id="mAge" type="range" min="20" max="50" step="1" value="32"><div class="hint">2025년 평균 초혼 나이 남 33.9세, 여 31.6세</div></div>
+        <div class="f"><label for="sSal">배우자 연봉 (세전)</label><div class="unit"><input id="sSal" type="number" inputmode="numeric" min="0" step="100" value="4000"><span>만원</span></div></div>
+        <div class="f"><label for="sAsset">배우자가 모은 돈</label><div class="unit"><input id="sAsset" type="number" inputmode="numeric" step="100" value="3000"><span>만원</span></div></div>
+        <div class="f"><span class="lbl" id="wedL">결혼식·혼수·신혼여행</span>
+          <div class="seg" style="--n:4" data-k="wed" role="group" aria-labelledby="wedL">
+            <button type="button" data-v="5912" aria-pressed="true">평균<small>5,912만</small></button>
+            <button type="button" data-v="3000">실속<small>3,000만</small></button>
+            <button type="button" data-v="1200">스몰<small>1,200만</small></button>
+            <button type="button" data-v="0">생략<small>0원</small></button>
+          </div><div class="hint">듀오 2026 조사의 신혼집(3억 2,201만)은 집·보증금이라는 자산으로 남아 비용에서 뺐어요.</div></div>
+      </div>
+      <div>
+        <div class="f"><span class="lbl" id="kidsL">자녀</span>
+          <div class="seg" style="--n:4" data-k="kids" role="group" aria-labelledby="kidsL">
+            <button type="button" data-v="0">없음</button><button type="button" data-v="1">1명</button><button type="button" data-v="2" aria-pressed="true">2명</button><button type="button" data-v="3">3명</button>
+          </div></div>
+        <div class="f" data-need-kids><span class="lbl" id="gapL">첫째는 결혼하고</span>
+          <div class="seg" style="--n:3" data-k="gap" role="group" aria-labelledby="gapL">
+            <button type="button" data-v="1" aria-pressed="true">1년 뒤</button><button type="button" data-v="2">2년 뒤</button><button type="button" data-v="3">3년 뒤</button>
+          </div><div class="hint">둘째부터는 2년 터울이에요.</div></div>
+        <div class="f"><span class="lbl" id="workL">일하는 방식</span>
+          <div class="seg" style="--n:3" data-k="work" role="group" aria-labelledby="workL">
+            <button type="button" data-v="dual" aria-pressed="true">맞벌이<small>계속 둘 다</small></button>
+            <button type="button" data-v="stop">출산 후 외벌이<small>한 명 육아 전념</small></button>
+            <button type="button" data-v="one">처음부터 외벌이<small>한 명만 일함</small></button>
+          </div><div class="hint">일을 쉬는 쪽은 연봉이 낮은 사람으로 계산해요.</div></div>
+        <div class="f" data-need-kids><span class="lbl" id="leaveL">아이마다 육아휴직</span>
+          <div class="seg" style="--n:4" data-k="leave" role="group" aria-labelledby="leaveL">
+            <button type="button" data-v="none">안 씀</button>
+            <button type="button" data-v="one" aria-pressed="true">한 명<small>1년</small></button>
+            <button type="button" data-v="66">6+6<small>둘 다 6개월</small></button>
+            <button type="button" data-v="both">둘 다<small>1년씩</small></button>
+          </div></div>
+        <div class="f" data-need-kids><span class="lbl" id="eduL">사교육 (초1~고3, 한 달)</span>
+          <div class="seg" style="--n:4" data-k="edu" role="group" aria-labelledby="eduL">
+            <button type="button" data-v="0">안 함<small>0원</small></button>
+            <button type="button" data-v="1" aria-pressed="true">평균<small>45.7만</small></button>
+            <button type="button" data-v="2">학원 다님<small>60.4만</small></button>
+            <button type="button" data-v="3">많이<small>80.6만</small></button>
+          </div></div>
+        <div class="f" data-need-kids><span class="lbl" id="uniL">대학 등록금</span>
+          <div class="seg" style="--n:2" data-k="uni" role="group" aria-labelledby="uniL">
+            <button type="button" data-v="1" aria-pressed="true">부모가 냄<small>연 711만 × 4년</small></button>
+            <button type="button" data-v="0">아이가 해결<small>장학금·대출</small></button>
+          </div></div>
+      </div>
+    </div>
+  </div>
+  <div class="go"><button type="button" class="big-btn" id="start">두 인생 동시에 시작하기 ▶</button></div>
+</form>
+
+<section id="stage" hidden aria-live="polite">
+  <div class="ticker">
+    <div class="age num" id="tAge">30<small>살</small></div>
+    <div class="ctl"><button type="button" class="btn" id="speed">2배속 ⏩</button><button type="button" class="btn pri" id="skip">결과 바로 보기</button></div>
+  </div>
+  <div class="lifebar"><i id="lifebar"></i></div>
+  <div class="lanes">
+    <div class="lane so"><h3>혼자 사는 길 <span>나</span></h3><div class="fam" id="famS"></div><div class="money num" id="monS">0</div><div class="cap" id="capS">내 자산</div><ul class="feed" id="feedS"></ul></div>
+    <div class="chartbox">
+    <div class="top">
+      <div class="legend"><span style="--c:var(--so)">혼자 사는 길</span><span style="--c:var(--ma)">결혼하는 길</span></div>
+      <div class="mini-seg" id="viewSeg"><button type="button" data-v="me" aria-pressed="true">내 몫(1인당)</button><button type="button" data-v="two" aria-pressed="false">두 사람 합계</button></div>
+    </div>
+    <div class="chart" id="chart"></div>
+    <div class="tip" id="tip"></div>
+  </div>
+    <div class="lane ma"><h3>결혼하는 길 <span id="capMtop">우리 ÷ 2</span></h3><div class="fam" id="famM"></div><div class="money num" id="monM">0</div><div class="cap" id="capM">1인당 자산 (부부 합계 ÷ 2)</div><ul class="feed" id="feedM"></ul></div>
+  </div>
+</section>
+
+<section id="result" hidden>
+  <div class="verdict" id="verdict">
+    <div class="kick" id="vKick">65살이 된 두 사람</div>
+    <h2 id="vHead"></h2>
+    <div class="vs">
+      <div class="side so"><p>혼자 사는 길</p><strong id="vS"></strong><small id="vSs"></small></div>
+      <div class="mid">vs</div>
+      <div class="side ma"><p>결혼하는 길</p><strong id="vM"></strong><small id="vMs"></small></div>
+    </div>
+    <div class="bal"><i class="s" id="balS"></i><i class="m" id="balM"></i></div>
+    <p class="vnote" id="vNote"></p>
+  </div>
+  <div class="cards" id="cards"></div>
+  <div class="two">
+    <div class="panel"><h3>차이를 만든 것들</h3><p class="d" id="wfD"></p><div class="wf" id="wf"></div></div>
+    <div class="panel"><h3>인생 영수증</h3><p class="d" id="rcD">30살부터 65살까지 들어오고 나간 돈. 결혼 쪽은 부부 합계 ÷ 2예요.</p><div class="rc" id="rc"></div></div>
+  </div>
+  <div class="two">
+    <div class="panel"><h3>자녀 수에 따라 달라지는 65살 자산</h3><p class="d">다른 조건은 그대로 두고 자녀 수만 바꿔 봤어요. 결혼 쪽은 1인당 금액이에요.</p><div class="kb" id="kb"></div></div>
+    <div class="panel"><h3>결과 나누기</h3><p class="d">친구에게 링크를 보내면 같은 조건으로 두 인생이 다시 시작돼요.</p>
+      <div class="share" style="margin-top:0"><button type="button" class="btn pri" id="shLink">링크 공유하기</button><button type="button" class="btn" id="shImg">결과 카드 저장</button><button type="button" class="btn" id="again">조건 바꿔 보기 ↺</button></div>
+      <canvas id="cv" width="1080" height="1350" style="width:100%;max-width:300px;border-radius:14px;margin-top:16px;box-shadow:var(--sh);display:block"></canvas>
+    </div>
+  </div>
+  <div class="heart"><i>🫶</i><p><b>숫자로 잴 수 없는 것은 빠져 있어요.</b> 함께하는 시간, 혼자만의 자유, 아이와의 추억, 노후에 기댈 사람처럼 돈으로 바꿀 수 없는 것들은 계산에 넣지 않았어요. 어느 쪽이 낫다는 답이 아니라, 선택할 때 참고할 숫자예요.</p></div>
+  <div class="links" id="links"></div>
+</section>
+</main>
+
+<section class="band">
+  <h2>계산 기준과 출처</h2>
+  <div class="rules">
+    <div><h3>💍 결혼 비용</h3><p>듀오 「2026 결혼비용 실태 보고서」 총 3억 8,113만원 중 신혼집 3억 2,201만원을 뺀 예식홀 1,460만·혼수 1,445만·예단 1,030만·신혼여행 763만·예물 588만·스드메 471만·이바지 155만 = 5,912만원을 결혼 비용으로 써요. 신혼집은 자산으로 남으니 두 길 모두 집 문제는 같다고 보고 뺐어요.</p></div>
+    <div><h3>🛒 생활비</h3><p>국가데이터처 가계동향조사(2025년 4분기) 월 소비지출: 1인 가구 179.9만, 2인 276.8만, 3인 396.0만, 4인 496.1만원. 둘이 살면 1인 생활비의 1.54배만 들어요. 입력한 생활비에 이 비율을 곱해요.</p></div>
+    <div><h3>👶 양육비</h3><p>0~6살: 영유아 가구 월 양육비 111.6만원(교육부 2024 전국보육실태조사). 7~22살: 3인·2인 가구 소비지출 차이 119.2만에서 사교육비를 뺀 73.5만원 + 사교육. 둘째부터는 4인·3인 차이 비율(84%)을 적용해요.</p></div>
+    <div><h3>📚 사교육·등록금</h3><p>2025 초중고 사교육비 조사: 참여 학생 1인당 월 60.4만, 참여율 75.7%(전체 학생 평균 약 45.7만), 고1 참여 학생 80.6만원. 4년제 대학 연평균 등록금 710만 6,500원(2025, 대학알리미).</p></div>
+    <div><h3>🎁 나라 지원금</h3><p>2027년 1월 이후 출생아 기준(2026.12.2 국회 통과 예산): 아이맞이지원금 첫째 1,000만·둘째 1,200만·셋째 이상 1,500만원, 아동기본수당 월 20만원(13세 미만), 0~1세 가정양육 월 30만원 추가. 아동수당법 개정이 남아 있어 바뀔 수 있어요. 우대지역 추가분은 빼고 계산했어요.</p></div>
+    <div><h3>🍼 육아휴직 급여</h3><p>1~3개월 통상임금 100%(상한 250만), 4~6개월 100%(상한 200만), 7개월부터 80%(상한 160만), 하한 70만원. 둘 다 쓰면 첫 6개월은 6+6 특례(상한 250~450만). 월급을 통상임금으로 봐요.</p></div>
+    <div><h3>💰 월급과 자산</h3><p>세후 월급은 2027년 4대보험 요율(국민연금 5% 등)과 간이세액표로 계산해요. 연봉은 50살까지 해마다 조금씩(30살 3%, 40살 1.5%) 오르고, 모든 금액은 물가를 뺀 지금 돈 가치예요. 국민연금 수령액, 집값 변화, 상속·증여는 넣지 않았어요.</p></div>
+  </div>
+  <ol class="src">
+    <li><a href="https://www.businesskorea.co.kr/news/articleView.html?idxno=264825" rel="noopener" target="_blank">듀오 2026 결혼비용 실태 보고서 (비즈니스코리아 보도)</a></li>
+    <li><a href="https://www.yugacrew.com/crewletter/family-living-cost-2025" rel="noopener" target="_blank">가계동향조사 2025년 4분기 가구원 수별 소비지출 (국가데이터처, 인용 정리)</a></li>
+    <li><a href="https://biz.sbs.co.kr/amp/article/20000235651" rel="noopener" target="_blank">2024 전국보육실태조사: 영유아 가구 월 양육비 111.6만원 (SBS Biz)</a></li>
+    <li><a href="https://www.newsis.com/view/NISX20260312_0003545284" rel="noopener" target="_blank">2025년 초중고 사교육비 조사 결과 (뉴시스)</a></li>
+    <li><a href="https://www.segye.com/newsView/20250429516673" rel="noopener" target="_blank">2025년 4년제 대학 평균 등록금 (세계일보)</a></li>
+    <li><a href="https://www.etoday.co.kr/news/view/2656096" rel="noopener" target="_blank">2027년 출생아 아이맞이지원금·아동기본수당 (이투데이)</a></li>
+    <li><a href="https://mobile.newsis.com/view/NISX20251209_0003433761" rel="noopener" target="_blank">2025 통계로 보는 1인 가구 (뉴시스)</a></li>
+  </ol>
+  <div class="faq" style="margin-top:24px">
+    <h2>자주 묻는 질문</h2>
+    <details><summary>결혼하는 데 평균 얼마가 드나요?</summary><p>듀오 2026 조사에서 최근 2년 안에 결혼한 부부는 평균 3억 8,113만원을 썼어요. 이 중 3억 2,201만원이 신혼집이라, 집을 빼면 예식·혼수·예단·신혼여행 등에 5,912만원이 들었어요. 신혼집은 자가 41.1%, 전세 40.4%였어요.</p></details>
+    <details><summary>아이 한 명 키우는 데 얼마가 드나요?</summary><p>이 시뮬레이터 기준으로 첫째를 22살까지 키우면 사교육 평균, 대학 등록금을 포함해 약 3억 2천만원(지금 돈 가치)이 들고, 2027년 이후 출생아는 아이맞이지원금과 아동기본수당으로 약 4,100만원 이상을 돌려받아요. 사교육과 등록금 조건을 바꾸면 크게 달라져요.</p></details>
+    <details><summary>둘이 살면 생활비가 얼마나 줄어드나요?</summary><p>가계동향조사에서 1인 가구는 월 179.9만원, 2인 가구는 276.8만원을 써요. 두 사람이 각자 살면 359.8만원이 드니, 함께 살면 한 달 약 83만원이 덜 들어요. 집, 공과금, 가전처럼 나눠 쓰는 비용 덕분이에요.</p></details>
+    <details><summary>2027년에 태어나는 아이는 어떤 지원을 받나요?</summary><p>2027년 1월 이후 출생아는 아이맞이지원금(첫째 1,000만, 둘째 1,200만, 셋째 이상 1,500만원)을 1년 동안 나눠 받고, 아동기본수당 월 20만원(2030년까지 13세 미만으로 확대)을 받아요. 어린이집 대신 집에서 키우는 0~1세는 월 30만원을 더 받아요. 아동수당법 개정이 남아 있어 최종 금액은 복지로에서 확인하세요.</p></details>
+    <details><summary>계산 결과를 믿어도 되나요?</summary><p>평균 통계로 만든 단순화된 모델이라 실제와 다를 수 있어요. 집값, 국민연금, 부모님 지원, 이직이나 질병 같은 변수는 빠져 있어요. 큰 흐름을 비교하는 참고용으로 써 주세요.</p></details>
+  </div>
+</section>
+
+<footer>
+  <p>결혼 vs 비혼 인생 비용 시뮬레이터는 평균 통계로 만든 참고용 계산이며 개인의 실제 재무 상황과 다를 수 있어요.</p>
+  <p><a href="/">계산기 모음</a> · <a href="/salary/">연봉 실수령액 계산기</a> · <a href="/parental-leave/">육아휴직 급여 계산기</a> · <a href="/house-game/">내 집 마련 시뮬레이터</a> · <a href="/about/">사이트 소개</a> · <a href="/privacy/">개인정보처리방침</a></p>
+</footer>
+<div class="toast" id="toast" hidden></div>
+<script>
+(function(){"use strict";
+/* ===== 계산 모델 (금액 단위: 만원, 2026년 돈 가치 기준) ===== */
+var D={
+  single:179.9, couple:276.8,           // 가계동향 2025 4분기 1인·2인 가구 월 소비지출
+  kidPre:111.6,                          // 전국보육실태조사(2024) 영유아 가구 월 양육비
+  kidBase:73.5,                          // 3인-2인 가구 소비지출 차이 119.2 − 학생 1인당 사교육비 45.7
+  kid2:0.84,                             // 4인-3인 차이(100.1) ÷ 3인-2인 차이(119.2)
+  edu:[0,45.7,60.4,80.6],                // 사교육: 안 함 / 전체 학생 평균 / 참여 학생 평균 / 고1 참여 학생 평균
+  tuition:710.65,                        // 4년제 연평균 등록금 2025
+  wed:{avg:5912,lean:3000,small:1200,none:0}, // 듀오 2026: 주택 외 결혼 비용 합계
+  welcome:[1000,1200,1500],              // 아이맞이지원금(2027년 1월 이후 출생)
+  allow:20, home:30                      // 아동기본수당 월 20만(0~12세), 0~1세 가정양육 월 30만 추가
+};
+var NET=[[0,.93],[1000,.9241],[1500,.9161],[2000,.9067],[2500,.9008],[3000,.8952],[3500,.8884],[4000,.8781],[4500,.8666],[5000,.8545],[6000,.8364],[7000,.8238],[8000,.8024],[9000,.79],[10000,.7815],[12000,.7594],[15000,.7202],[20000,.6786],[30000,.6325],[1e9,.6325]];
+function netOf(s){if(s<=0)return 0;for(var i=1;i<NET.length;i++){if(s<=NET[i][0]){var a=NET[i-1],b=NET[i],t=(s-a[0])/(b[0]-a[0]);return s*(a[1]+(b[1]-a[1])*t)}}return s*.6325}
+function grow(age){return Math.max(0,50-age)*.0015}
+/* 육아휴직 급여: 월 통상임금 w, 6+6이면 첫 6개월 특례 */
+function leavePay(w,months,six){var t=0,cap66=[250,250,300,350,400,450];
+  for(var m=1;m<=months;m++){var p;
+    if(six&&m<=6)p=Math.min(w,cap66[m-1]);
+    else if(m<=3)p=Math.min(w,250);else if(m<=6)p=Math.min(w,200);else p=Math.min(w*.8,160);
+    t+=Math.max(p,70)}return t}
+function simulate(o){
+  // o: age, sal, asset, live(1인 월 생활비), mAge, sSal, sAsset, wed, kids, gap, work(dual|stop|one), leave(none|one|66|both), edu(0..3), uni(bool), ret, r(%)
+  var r=o.r/100, end=65, coupleF=D.couple/D.single;
+  var me=o.asset, sp=o.sAsset, hh=o.asset+o.sAsset, salMe=o.sal, salSp=o.sSal;
+  var lowIsMe=o.sal<o.sSal; // 연봉 낮은 쪽이 쉬거나 휴직
+  var births=[];for(var i=0;i<o.kids;i++)births.push(o.mAge+o.gap+2*i);
+  var rows=[],ev=[],acc={meIn:0,meLive:0,marWage:0,singleIn:0,singleLive:0,marIn:0,marLive:0,wed:0,kid:0,sup:0,leave:0,saved:0,kidFirst:0,supFirst:0,edu:0,tuition:0};
+  var married=false, quit=false;
+  rows.push({age:o.age,me:me,sp:sp,hh:me+sp});
+  for(var age=o.age;age<end;age++){
+    var work=age<o.ret, gy=grow(age);
+    var nMe=work?netOf(salMe):0, nSp=work?netOf(salSp):0;
+    var L=o.live*12;
+    // 혼자 사는 두 사람
+    me=me*(1+r)+nMe-L; sp=sp*(1+r)+nSp-L;
+    acc.singleIn+=nMe+nSp; acc.singleLive+=2*L; acc.meIn+=nMe; acc.meLive+=L;
+    // 결혼 인생
+    var e=[], inc=0, out=0;
+    if(age<o.mAge){inc=nMe+nSp;out=2*L;acc.marWage+=inc;acc.marLive+=out;acc.marIn+=inc;hh=hh*(1+r)+inc-out;}
+    else{
+      if(!married){married=true;hh=hh; e.push({k:'wed',t:'💍 결혼',d:o.wed?'결혼식·혼수 등 −'+fmt(o.wed):'결혼식 없이 시작'});out+=o.wed;acc.wed+=o.wed;
+        if(o.work==='one'){quit=true;e.push({k:'work',t:'🏡 한 사람은 살림·육아 전담',d:'외벌이로 시작'})}}
+      var wMe=work, wSp=work;
+      if(quit){if(lowIsMe)wMe=false;else wSp=false}
+      var iMe=wMe?nMe:0, iSp=wSp?nSp:0;
+      // 출산·휴직
+      for(var b=0;b<births.length;b++){
+        if(age===births[b]){
+          var wel=D.welcome[Math.min(b,2)]; inc+=wel; acc.sup+=wel; if(b===0)acc.supFirst+=wel;
+          e.push({k:'baby',t:(b===0?'👶 첫째':b===1?'👶 둘째':'👶 셋째')+' 탄생',d:'아이맞이지원금 +'+fmt(wel)});
+          if(o.work==='stop'&&b===0&&work){quit=true;if(lowIsMe){wMe=false;iMe=0}else{wSp=false;iSp=0}e.push({k:'work',t:'🏡 한 사람은 육아 전념',d:'외벌이로 바뀌어요'})}
+          var lm=[0,0];
+          if(o.work==='dual'&&work){
+            if(o.leave==='one')lm=lowIsMe?[12,0]:[0,12];
+            else if(o.leave==='66')lm=[6,6];
+            else if(o.leave==='both')lm=[12,12];
+          }
+          var six=lm[0]>0&&lm[1]>0, lp=0;
+          if(lm[0]){lp+=leavePay(salMe/12,lm[0],six);iMe*= (12-lm[0])/12}
+          if(lm[1]){lp+=leavePay(salSp/12,lm[1],six);iSp*= (12-lm[1])/12}
+          if(lp){inc+=lp;acc.leave+=lp;e.push({k:'leave',t:'🍼 육아휴직 '+(six?'6+6':lm[0]+lm[1]+'개월'),d:'휴직 급여 +'+fmt(lp)})}
+          var hm=quit?24:Math.min(24,lm[0]+lm[1]); var hb=D.home*hm; if(hb){inc+=hb;acc.sup+=hb;if(b===0)acc.supFirst+=hb}
+        }
+      }
+      inc+=iMe+iSp; acc.marWage+=iMe+iSp;
+      out+=L*coupleF; acc.marLive+=L*coupleF; acc.saved+=2*L-L*coupleF;
+      // 아이 비용
+      for(b=0;b<births.length;b++){var c=age-births[b]; if(c<0||c>22)continue;
+        var f=b===0?1:D.kid2, cost=0, sup=0;
+        if(c<=6)cost=D.kidPre*f*12; else cost=D.kidBase*f*12;
+        if(c>=7&&c<=18){cost+=D.edu[o.edu]*12;acc.edu+=D.edu[o.edu]*12}
+        if(c>=19&&o.uni&&c<=22){cost+=D.tuition;acc.tuition+=D.tuition}
+        if(c<=12)sup=D.allow*12;
+        out+=cost; inc+=sup; acc.kid+=cost; acc.sup+=sup; if(b===0){acc.kidFirst+=cost;acc.supFirst+=sup}
+        var nm=b===0?'첫째':b===1?'둘째':'셋째';
+        if(c===7)e.push({k:'school',t:'🎒 '+nm+' 초등학교 입학',d:o.edu?'사교육 월 '+D.edu[o.edu]+'만 시작':'사교육 없이'});
+        if(c===13)e.push({k:'school',t:'📚 '+nm+' 중학교 입학',d:''});
+        if(c===16)e.push({k:'school',t:'🏫 '+nm+' 고등학교 입학',d:''});
+        if(c===19)e.push({k:'school',t:'🎓 '+nm+(o.uni?' 대학 입학':' 스무 살'),d:o.uni?'등록금 연 '+fmt(D.tuition):''});
+        if(c===22)e.push({k:'free',t:'🕊 '+nm+' 독립',d:'양육비 끝'});
+      }
+      acc.marIn+=inc;
+      hh=hh*(1+r)+inc-out;
+    }
+    if(age+1===o.ret)e.push({k:'ret',t:'🏖 은퇴',d:'이제 모은 돈으로 생활'});
+    rows.push({age:age+1,me:me,sp:sp,hh:hh,ev:e,ea:age});
+    salMe*=1+gy; salSp*=1+gy;
+  }
+  var last=rows[rows.length-1];
+  return {rows:rows,acc:acc,me:last.me,sp:last.sp,hh:last.hh,births:births};
+}
+
+/* ===== 화면 ===== */
+var $=function(id){return document.getElementById(id)};
+function fmt(v){var s=v<0?'−':'',a=Math.abs(Math.round(v));if(a>=10000){var e=Math.floor(a/10000),m=a%10000;return s+e+'억'+(m?' '+m.toLocaleString('ko-KR')+'만':'')}return s+a.toLocaleString('ko-KR')+'만'}
+function short(v){var s=v<0?'−':'',a=Math.abs(v);if(a>=10000){var x=a/10000;return s+(x>=100?Math.round(x):x.toFixed(1).replace(/\.0$/,''))+'억'}return s+Math.round(a).toLocaleString('ko-KR')+'만'}
+function toast(t){var el=$('toast');el.textContent=t;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(function(){el.hidden=true},2200)}
+var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* 선택 버튼 */
+var SEL={wed:5912,kids:2,gap:1,work:'dual',leave:'one',edu:1,uni:1};
+function setSeg(k,v){SEL[k]=isNaN(+v)?v:+v;document.querySelectorAll('.seg[data-k="'+k+'"] button').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.v==String(v)))});sync()}
+document.querySelectorAll('.seg[data-k]').forEach(function(g){g.addEventListener('click',function(e){var b=e.target.closest('button');if(b&&!b.disabled)setSeg(g.dataset.k,b.dataset.v)})});
+function sync(){
+  var noKids=SEL.kids===0;document.querySelectorAll('[data-need-kids]').forEach(function(el){el.style.opacity=noKids?.4:1;el.querySelectorAll('button').forEach(function(b){b.disabled=noKids})});
+  var lv=document.querySelectorAll('.seg[data-k="leave"] button');lv.forEach(function(b){if(SEL.work!=='dual')b.disabled=true});
+  var a=+$('age').value||30;$('mAge').min=Math.min(50,Math.max(20,a));if(+$('mAge').value<a)$('mAge').value=a;
+  $('liveV').textContent=$('live').value+'만원';$('retV').textContent=$('ret').value+'살';$('rrV').textContent=(+$('rr').value).toFixed(1)+'%';$('mAgeV').textContent=$('mAge').value+'살';
+}
+['live','ret','rr','mAge','age'].forEach(function(id){$(id).addEventListener('input',sync)});
+
+function readOpts(){
+  var age=Math.min(50,Math.max(20,Math.round(+$('age').value||30)));
+  var o={age:age,sal:Math.max(0,+$('sal').value||0),asset:+$('asset').value||0,live:+$('live').value,ret:Math.max(+$('ret').value,age+1),r:+$('rr').value,
+    mAge:Math.max(age,+$('mAge').value),sSal:Math.max(0,+$('sSal').value||0),sAsset:+$('sAsset').value||0,
+    wed:SEL.wed,kids:SEL.kids,gap:SEL.gap,work:SEL.work,leave:SEL.work==='dual'?SEL.leave:'none',edu:SEL.edu,uni:!!SEL.uni};
+  if(o.mAge>=64)o.mAge=63;return o}
+
+/* 주소로 공유 */
+var KEYS={a:'age',s:'sal',w:'asset',l:'live',rt:'ret',r:'r',m:'mAge',ss:'sSal',sw:'sAsset',wd:'wed',k:'kids',g:'gap',wk:'work',lv:'leave',ed:'edu',u:'uni'};
+function toQuery(o){var q=[];for(var k in KEYS){var v=o[KEYS[k]];if(typeof v==='boolean')v=v?1:0;q.push(k+'='+encodeURIComponent(v))}return q.join('&')}
+function fromQuery(){var p=new URLSearchParams(location.search);if(!p.has('a'))return false;
+  var set=function(id,v){if(v!=null&&v!=='')$(id).value=v};
+  set('age',p.get('a'));set('sal',p.get('s'));set('asset',p.get('w'));set('live',p.get('l'));set('ret',p.get('rt'));set('rr',p.get('r'));set('mAge',p.get('m'));set('sSal',p.get('ss'));set('sAsset',p.get('sw'));
+  [['wd','wed'],['k','kids'],['g','gap'],['wk','work'],['lv','leave'],['ed','edu'],['u','uni']].forEach(function(x){if(p.has(x[0])&&document.querySelector('.seg[data-k="'+x[1]+'"] button[data-v="'+p.get(x[0])+'"]'))setSeg(x[1],p.get(x[0]))});
+  return true}
+
+/* 차트 */
+var VIEW='me',SIM=null,UPTO=0;
+function val(row,which){if(which==='s')return VIEW==='me'?row.me:row.me+row.sp;return VIEW==='me'?row.hh/2:row.hh}
+function drawChart(){
+  var rows=SIM.rows,nw=$('chart').clientWidth<560,W=nw?440:800,H=nw?280:330,pl=54,pr=18,pt=18,pb=34,n=rows.length-1;
+  var all=[];rows.forEach(function(r){all.push(val(r,'s'),val(r,'m'))});
+  var mx=Math.max.apply(null,all),mn=Math.min(0,Math.min.apply(null,all));if(mx<=mn)mx=mn+1;
+  var step=niceStep((mx-mn)/4);mx=Math.ceil(mx/step)*step;mn=Math.floor(mn/step)*step;
+  var x=function(i){return pl+(W-pl-pr)*i/n},y=function(v){return pt+(H-pt-pb)*(1-(v-mn)/(mx-mn))};
+  var g='';for(var v=mn;v<=mx+1e-6;v+=step){g+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="var(--ln)" '+(Math.abs(v)<1e-6?'stroke-width="1.5"':'')+'/><text x="'+(pl-8)+'" y="'+(y(v)+4)+'" text-anchor="end" font-size="12" fill="var(--mut)">'+short(v)+'</text>'}
+  for(var i=0;i<=n;i+=5){var a=rows[0].age+i;g+='<text x="'+x(i)+'" y="'+(H-10)+'" text-anchor="middle" font-size="12" fill="var(--mut)">'+a+'살</text>'}
+  var upto=Math.min(UPTO,n);
+  var line=function(w){var p='';for(var i=0;i<=upto;i++)p+=(i?'L':'M')+x(i).toFixed(1)+' '+y(val(rows[i],w)).toFixed(1);return p};
+  var area=function(w){return line(w)+'L'+x(upto).toFixed(1)+' '+y(Math.max(mn,0))+'L'+x(0)+' '+y(Math.max(mn,0))+'Z'};
+  var mk='';for(i=1;i<=upto;i++){(rows[i].ev||[]).forEach(function(e){if(e.k==='wed'||e.k==='baby'){var em=e.k==='wed'?'💍':'👶';mk+='<text x="'+x(i)+'" y="'+(y(val(rows[i],'m'))-10)+'" text-anchor="middle" font-size="16">'+em+'</text>'}})}
+  var dot=function(w,c){return '<circle cx="'+x(upto)+'" cy="'+y(val(rows[upto],w))+'" r="6" fill="'+c+'" stroke="var(--card)" stroke-width="3"/>'};
+  $('chart').innerHTML='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="두 인생의 나이별 자산 그래프"><defs><linearGradient id="gS" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="var(--so)" stop-opacity=".22"/><stop offset="1" stop-color="var(--so)" stop-opacity="0"/></linearGradient><linearGradient id="gM" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="var(--ma)" stop-opacity=".22"/><stop offset="1" stop-color="var(--ma)" stop-opacity="0"/></linearGradient></defs>'+g+
+   '<path d="'+area('s')+'" fill="url(#gS)"/><path d="'+area('m')+'" fill="url(#gM)"/>'+
+   '<path d="'+line('s')+'" fill="none" stroke="var(--so)" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><path d="'+line('m')+'" fill="none" stroke="var(--ma)" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>'+mk+dot('s','var(--so)')+dot('m','var(--ma)')+
+   '<rect id="hit" x="'+pl+'" y="'+pt+'" width="'+(W-pl-pr)+'" height="'+(H-pt-pb)+'" fill="transparent"/></svg>';
+  var svg=$('chart').querySelector('svg'),tip=$('tip');
+  svg.onmousemove=function(ev){var b=svg.getBoundingClientRect(),px=(ev.clientX-b.left)/b.width*W,i=Math.round((px-pl)/(W-pl-pr)*n);if(i<0||i>upto){tip.style.display='none';return}
+    var r=rows[i];tip.innerHTML='<b>'+r.age+'살</b><br><span style="color:var(--so)">●</span> 혼자 '+fmt(val(r,'s'))+'원<br><span style="color:var(--ma)">●</span> 결혼 '+fmt(val(r,'m'))+'원';
+    tip.style.display='block';var bx=$('chart').getBoundingClientRect(),cb=tip.parentNode.getBoundingClientRect();var lx=ev.clientX-cb.left+14;if(lx+tip.offsetWidth>cb.width)lx=ev.clientX-cb.left-tip.offsetWidth-14;tip.style.left=lx+'px';tip.style.top=(ev.clientY-cb.top-20)+'px'};
+  svg.onmouseleave=function(){tip.style.display='none'};
+}
+function niceStep(x){var p=Math.pow(10,Math.floor(Math.log10(Math.max(x,1)))),f=x/p;return (f<=1?1:f<=2?2:f<=5?5:10)*p}
+$('viewSeg').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;VIEW=b.dataset.v;this.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',String(x===b))});
+  $('capMtop').textContent=VIEW==='me'?'우리 ÷ 2':'우리 합계';$('capM').textContent=VIEW==='me'?'1인당 자산 (부부 합계 ÷ 2)':'부부 합계 자산';$('capS').textContent=VIEW==='me'?'내 자산':'각자 혼자 사는 두 사람 합계';
+  if(SIM){drawChart();setMoney(UPTO,true);if(!$('result').hidden)renderResult()}});
+
+/* 가족 그림 */
+function famS(age,o){return age>=o.ret?['🧓']:['🧑']}
+function famM(age,o,births){if(age<o.mAge)return ['🧑','🧑'];var f=age>=o.ret?['🧓','🧓']:['💑'];births.forEach(function(b){var c=age-b;if(c<0||c>22)return;f.push({k:c<3?'👶':c<13?'🧒':c<19?'🧑‍🎓':'🎓'})});return f}
+function paint(el,arr){var key=JSON.stringify(arr);if(el.dataset.key===key)return;el.dataset.key=key;el.innerHTML=arr.map(function(x){return typeof x==='string'?'<span>'+x+'</span>':'<span class="k">'+x.k+'</span>'}).join('')}
+
+/* 애니메이션 */
+var timer=null,FAST=false,cur={s:0,m:0},raf=null;
+function setMoney(i,instant){var r=SIM.rows[i],to={s:val(r,'s'),m:val(r,'m')},from={s:cur.s,m:cur.m},t0=performance.now(),dur=instant||reduce?0:FAST?140:260;
+  cancelAnimationFrame(raf);(function f(t){var k=dur?Math.min(1,(t-t0)/dur):1;k=1-Math.pow(1-k,3);
+    cur.s=from.s+(to.s-from.s)*k;cur.m=from.m+(to.m-from.m)*k;
+    var nf=innerWidth<700?short:fmt;$('monS').textContent=nf(cur.s)+'원';$('monM').textContent=nf(cur.m)+'원';$('monS').classList.toggle('neg',cur.s<0);$('monM').classList.toggle('neg',cur.m<0);
+    if(k<1)raf=requestAnimationFrame(f)})(t0)}
+function feed(el,age,e){var li=document.createElement('li');if(e.hot)li.className='hot';li.innerHTML='<b>'+age+'살</b><div>'+e.t+(e.d?'<small>'+e.d+'</small>':'')+'</div>';el.insertBefore(li,el.firstChild);while(el.children.length>5)el.removeChild(el.lastChild)}
+var MS=[10000,30000,50000,100000,200000,300000];
+function step(i){var o=SIM.o,r=SIM.rows[i],p=SIM.rows[i-1];UPTO=i;
+  $('tAge').innerHTML=r.age+'<small>살</small>';$('lifebar').style.width=(i/(SIM.rows.length-1)*100)+'%';
+  paint($('famS'),famS(r.age,o));paint($('famM'),famM(r.age,o,SIM.births));
+  setMoney(i);drawChart();
+  var big=false;
+  if(p){var ea=r.ea;
+    (r.ev||[]).forEach(function(e){if(e.k==='ret'){feed($('feedS'),ea,{t:'🏖 은퇴',d:'이제 모은 돈으로 생활',hot:1});}feed($('feedM'),ea,{t:e.t,d:e.d,hot:e.k==='wed'||e.k==='baby'});if(e.k==='wed'||e.k==='baby')big=true});
+    MS.forEach(function(m){['s','m'].forEach(function(w){if(val(p,w)<m&&val(r,w)>=m)feed(w==='s'?$('feedS'):$('feedM'),ea,{t:'💰 자산 '+short(m)+' 돌파',d:VIEW==='me'&&w==='m'?'1인당 기준':''})})});
+    if(o.work!=='dual'&&false)big=false}
+  return big}
+function run(){
+  var o=readOpts();SIM=simulate(o);SIM.o=o;SIM.kidsAlt=[0,1,2,3].map(function(k){var x=simulate(Object.assign({},o,{kids:k}));return x.hh/2});
+  history.replaceState(null,'','?'+toQuery(o));
+  $('stage').hidden=false;$('result').hidden=true;$('feedS').innerHTML='';$('feedM').innerHTML='';$('famS').dataset.key='';$('famM').dataset.key='';
+  cur={s:val(SIM.rows[0],'s'),m:val(SIM.rows[0],'m')};UPTO=0;FAST=false;$('speed').textContent='2배속 ⏩';
+  feed($('feedS'),o.age,{t:'🏠 혼자 사는 삶 시작',d:'생활비 월 '+o.live+'만원'});
+  feed($('feedM'),o.age,{t:o.mAge>o.age?'💕 결혼을 생각하는 중':'💍 곧 결혼',d:o.mAge>o.age?o.mAge+'살에 결혼해요':''});
+  paint($('famS'),famS(o.age,o));paint($('famM'),famM(o.age,o,SIM.births));setMoney(0,true);drawChart();
+  $('stage').scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});
+  clearTimeout(timer);var i=0;
+  (function tick(){i++;if(i>=SIM.rows.length){finish();return}var big=step(i);timer=setTimeout(tick,(FAST?120:330)+(big&&!FAST?420:0))})();
+}
+function finish(){clearTimeout(timer);var n=SIM.rows.length-1;if(UPTO<n){
+    for(var j=Math.max(UPTO+1,1);j<n;j++){var r=SIM.rows[j];(r.ev||[]).forEach(function(e){feed($('feedM'),r.ea,{t:e.t,d:e.d,hot:e.k==='wed'||e.k==='baby'});if(e.k==='ret')feed($('feedS'),r.ea,{t:'🏖 은퇴',d:'이제 모은 돈으로 생활',hot:1})})}
+    step(n)}renderResult();$('result').hidden=false;setTimeout(function(){$('result').scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'})},reduce?0:500)}
+$('start').onclick=run;
+$('skip').onclick=finish;
+$('speed').onclick=function(){FAST=!FAST;this.textContent=FAST?'보통 속도 ▶':'2배속 ⏩'};
+$('again').onclick=function(){$('setup').scrollIntoView({behavior:'smooth'})};
+
+/* 결과 */
+function parts(){var s=SIM,a=s.acc,o=s.o,two=VIEW==='two',d=two?1:2;
+  var baseTwo=s.me+s.sp,endTwo=s.hh;
+  var it=[{t:'생활비 절약',v:a.saved,h:'둘이 살면 생활비가 1인의 1.54배만 들어요'},{t:'결혼식 등',v:-a.wed},{t:'양육비',v:-a.kid},{t:'나라 지원금',v:a.sup},{t:'소득 변화',v:a.marWage+a.leave-a.singleIn,h:'육아휴직·외벌이로 줄어든 월급 (휴직 급여 포함)'}];
+  var sum=it.reduce(function(x,y){return x+y.v},0);it.push({t:'투자 수익 차이',v:(endTwo-baseTwo)-sum,h:'쌓인 돈이 달라 생기는 복리 차이'});
+  it.forEach(function(x){x.v/=d});return {base:baseTwo/d,end:endTwo/d,it:it}}
+function renderResult(){
+  var s=SIM,o=s.o,a=s.acc,two=VIEW==='two';
+  var S=two?s.me+s.sp:s.me,M=two?s.hh:s.hh/2,diff=M-S,big=Math.max(Math.abs(S),Math.abs(M),1);
+  $('vKick').textContent=two?'65살, 두 사람의 자산 합계':'65살, 내 몫의 자산';
+  $('vS').textContent=fmt(S)+'원';$('vM').textContent=fmt(M)+'원';
+  $('vSs').textContent=two?'나와 배우자가 각자 혼자 살았을 때 합계':'혼자 모은 내 자산';
+  $('vMs').textContent=two?'부부 합계':'부부 합계 '+fmt(s.hh)+'원 ÷ 2';
+  var kidTxt=o.kids?'자녀 '+o.kids+'명을 키운 ':'';
+  $('vHead').textContent=Math.abs(diff)<big*.05?'두 인생의 65살 자산은 거의 비슷해요':diff>0?kidTxt+'결혼한 인생이 '+fmt(diff)+'원 더 많아요':'혼자 사는 인생이 '+fmt(-diff)+'원 더 많아요';
+  var tot=Math.max(S,0)+Math.max(M,0)||1;$('balS').style.width=(Math.max(S,0)/tot*100)+'%';$('balM').style.width=(Math.max(M,0)/tot*100)+'%';
+  var P=parts(),srt=P.it.filter(function(x){return x.t!=='투자 수익 차이'}).slice().sort(function(x,y){return Math.abs(y.v)-Math.abs(x.v)});
+  var top=srt.slice(0,2).filter(function(x){return Math.abs(x.v)>=1}).map(function(x){return x.t+'('+(x.v>0?'+':'')+fmt(x.v)+'원)'});
+  $('vNote').textContent=(top.length?'차이를 가장 크게 만든 건 '+top.join('와 ')+'이에요. ':'')+(two?'':'결혼 쪽은 부부 자산을 반으로 나눈 금액이에요.')+(function(){var g=(s.sp-s.me)/2;return !two&&Math.abs(g)>big*.03?' 배우자의 연봉·자산이 나와 달라서 생긴 차이('+(g>0?'+':'')+fmt(g)+'원)도 들어 있어요. 두 사람 합계로 보면 그 차이 없이 비교돼요.':''})();
+  // 카드
+  var savedM=o.live*(2-D.couple/D.single);
+  var c=[['둘이 살아 아낀 생활비','월 '+Math.round(savedM)+'만',(two?'평생 ':'평생 1인당 ')+fmt(two?a.saved:a.saved/2)+'원. 집·공과금을 나눠 써요'],
+    o.kids?['첫째 키우는 데 든 돈',fmt(a.kidFirst)+'원','0~22살 합계. 지원금 '+fmt(a.supFirst)+'원을 빼면 '+fmt(a.kidFirst-a.supFirst)+'원']:['자녀','없음','자녀 수를 바꾸면 아래 표에서 비교돼요'],
+    ['나라에서 받은 돈',fmt(a.sup+a.leave)+'원','부부 합계. 지원금 '+fmt(a.sup)+' + 육아휴직 급여 '+fmt(a.leave)],
+    ['결혼식·혼수 등',fmt(a.wed)+'원',o.wed===5912?'듀오 2026 평균(신혼집 제외)':'선택한 규모 기준']];
+  $('cards').innerHTML=c.map(function(x){return '<div><p>'+x[0]+'</p><b>'+x[1]+'</b><span>'+x[2]+'</span></div>'}).join('');
+  // 폭포
+  $('wfD').textContent=two?'나와 배우자가 각자 혼자 살았을 때 합계에서 출발해 결혼했을 때 합계로 가요.':'혼자 살았을 때 1인당 자산(나와 배우자 평균)에서 출발해 결혼했을 때 1인당 자산으로 가요.';
+  var rowsW=[{t:two?'각자 혼자 합계':'혼자일 때 1인당',v:P.base,c:'base',abs:1}].concat(P.it).concat([{t:'결혼했을 때',v:P.end,c:'end',abs:1}]);
+  var run=0,lo=0,hi=0;rowsW.forEach(function(r){if(r.abs){lo=Math.min(lo,r.v);hi=Math.max(hi,r.v);run=r.v}else{var n=run+r.v;lo=Math.min(lo,run,n);hi=Math.max(hi,run,n);run=n}});
+  var span=hi-lo||1,pc=function(v){return (v-lo)/span*100};run=0;
+  $('wf').innerHTML=rowsW.map(function(r){var L,Wd,cls;if(r.abs){L=Math.min(pc(0),pc(r.v));Wd=Math.abs(pc(r.v)-pc(0));cls=r.c;run=r.v}else{var n=run+r.v;L=pc(Math.min(run,n));Wd=Math.abs(pc(n)-pc(run));cls=r.v>=0?'plus':'minus';run=n}
+    return '<div class="row '+cls+'"'+(r.h?' title="'+r.h+'"':'')+'><span class="t">'+r.t+'</span><span class="track"><span class="zero" style="left:'+pc(0)+'%"></span><i style="left:'+L+'%;width:'+Math.max(Wd,.6)+'%"></i></span><span class="v">'+(r.abs?'':r.v>=0?'+':'')+short(r.v)+'</span></div>'}).join('');
+  // 영수증
+  var d=two?1:2,sIn=two?a.singleIn:a.meIn,sLive=two?a.singleLive:a.meLive,sStart=two?o.asset+o.sAsset:o.asset;
+  var mStart=(o.asset+o.sAsset)/d,sInv=S-(sStart+sIn-sLive),mInv=M-(mStart+(a.marWage+a.leave+a.sup-a.marLive-a.wed-a.kid)/d);
+  var R=[['시작 자산',sStart,mStart],['번 돈 (세후 월급)',sIn,a.marWage/d],['육아휴직 급여',0,a.leave/d],['나라 지원금',0,a.sup/d],['생활비',-sLive,-a.marLive/d],['결혼식·혼수 등',0,-a.wed/d],['양육비 (사교육·등록금 포함)',0,-a.kid/d],['투자 수익',sInv,mInv]];
+  var cell=function(v){return '<span class="'+(v<0?'m':v>0?'':'')+'">'+(v?(v>0?'':'')+short(v):'–')+'</span>'};
+  $('rcD').textContent=o.age+'살부터 65살까지 들어오고 나간 돈. '+(two?'두 사람 합계예요.':'결혼 쪽은 부부 합계 ÷ 2예요.');
+  $('rc').innerHTML='<div class="cols hd"><span></span><span>혼자</span><span>결혼</span></div>'+R.map(function(r){return '<div class="cols"><span>'+r[0]+'</span>'+cell(r[1])+cell(r[2])+'</div>'}).join('')+'<div class="cols tot"><span>65살 자산</span><span>'+short(S)+'</span><span>'+short(M)+'</span></div>';
+  // 자녀 수별
+  var ks=SIM.kidsAlt.map(function(v){return two?v*2:v}),mxk=Math.max.apply(null,ks.concat([S,1]));
+  var kr=[{t:'혼자',v:S,c:'solo'}].concat(ks.map(function(v,k){return {t:k?'자녀 '+k+'명':'자녀 없이',v:v,c:k===o.kids?'cur':''}}));
+  $('kb').innerHTML=kr.map(function(r){return '<div class="row '+r.c+'"><span class="t">'+r.t+'</span><span class="bar"><i style="width:0" data-w="'+Math.max(0,r.v/mxk*100)+'"></i></span><span class="v" style="'+(r.v<0?'color:var(--no)':'')+'">'+short(r.v)+'</span></div>'}).join('');
+  requestAnimationFrame(function(){requestAnimationFrame(function(){document.querySelectorAll('#kb i').forEach(function(i){i.style.width=i.dataset.w+'%'})})});
+  // 관련 링크
+  var low=Math.min(o.sal,o.sSal)||o.sal;
+  $('links').innerHTML='<a href="/parental-leave/?w='+Math.round(low/12*10000)+'&t=66"><b>육아휴직 급여 계산기</b><span>월급 '+Math.round(low/12)+'만원이면 휴직 중 얼마? →</span></a><a href="/salary/?a='+Math.round(o.sal*10000)+'"><b>연봉 실수령액 계산기</b><span>연봉 '+o.sal.toLocaleString('ko-KR')+'만원의 실제 월급 →</span></a><a href="/house-game/"><b>내 집 마련 시뮬레이터</b><span>그럼 집은 언제 살 수 있을까? →</span></a>';
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(drawCard);else drawCard();
+}
+
+/* 공유 카드 (캔버스) */
+function drawCard(){var cv=$('cv'),x=cv.getContext('2d'),s=SIM,o=s.o,W=1080,H=1350;
+  var C={bg:'#f3f5f8',card:'#ffffff',ink:'#191f28',sub:'#4e5968',mut:'#8b95a1',so:'#ff7a3d',ma:'#2f6bf2',ln:'#e9ecf0'};
+  var serif='"Noto Serif KR","Nanum Myeongjo",serif',sans='"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';
+  x.fillStyle=C.bg;x.fillRect(0,0,W,H);
+  var rr=function(X,Y,w,h,r,f){x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+w,Y,X+w,Y+h,r);x.arcTo(X+w,Y+h,X,Y+h,r);x.arcTo(X,Y+h,X,Y,r);x.arcTo(X,Y,X+w,Y,r);x.closePath();x.fillStyle=f;x.fill()};
+  rr(60,60,960,1230,48,C.card);
+  var gr=x.createLinearGradient(60,0,1020,0);gr.addColorStop(0,C.so);gr.addColorStop(1,C.ma);x.fillStyle=gr;x.fillRect(60,60,960,14);
+  x.fillStyle=C.mut;x.font='600 32px '+sans;x.fillText('결혼 vs 비혼 인생 시뮬레이터',120,160);
+  x.fillStyle=C.ink;x.font='700 66px '+serif;x.fillText('65살, 내 몫의 자산은',120,250);
+  var S=s.me,M=s.hh/2;
+  [[S,C.so,'혼자 사는 길',120],[M,C.ma,'결혼하는 길',560]].forEach(function(z){rr(z[3],310,400,260,32,z[1]+'1a');x.fillStyle=z[1];x.font='700 32px '+sans;x.fillText(z[2],z[3]+36,372);
+    x.fillStyle=C.ink;var t=short(z[0])+'원';x.font='700 '+(t.length>7?76:90)+'px '+serif;x.fillText(t,z[3]+36,490)});
+  x.fillStyle=C.sub;x.font='500 30px '+sans;
+  var cond=o.age+'살 · 연봉 '+o.sal.toLocaleString('ko-KR')+'만 · '+(o.kids?'자녀 '+o.kids+'명':'자녀 없음')+' · '+({dual:'맞벌이',stop:'출산 후 외벌이',one:'외벌이'})[o.work];
+  x.fillText(cond,120,630);
+  // 미니 그래프
+  var rows=s.rows,n=rows.length-1,X0=120,X1=960,Y0=700,Y1=1060,all=[];rows.forEach(function(r){all.push(r.me,r.hh/2)});
+  var mx=Math.max.apply(null,all),mn=Math.min(0,Math.min.apply(null,all));if(mx<=mn)mx=mn+1;
+  var px=function(i){return X0+(X1-X0)*i/n},py=function(v){return Y1-(Y1-Y0)*(v-mn)/(mx-mn)};
+  x.strokeStyle=C.ln;x.lineWidth=2;x.beginPath();x.moveTo(X0,py(0));x.lineTo(X1,py(0));x.stroke();
+  [['me',C.so],['m',C.ma]].forEach(function(z){x.strokeStyle=z[1];x.lineWidth=8;x.lineJoin='round';x.lineCap='round';x.beginPath();rows.forEach(function(r,i){var v=z[0]==='me'?r.me:r.hh/2;i?x.lineTo(px(i),py(v)):x.moveTo(px(i),py(v))});x.stroke()});
+  x.fillStyle=C.mut;x.font='500 26px '+sans;x.fillText(rows[0].age+'살',X0,1100);x.textAlign='right';x.fillText('65살',X1,1100);x.textAlign='left';
+  x.fillStyle=C.ink;x.font='700 34px '+sans;var d=M-S;
+  x.fillText(Math.abs(d)<Math.max(Math.abs(S),Math.abs(M))*.05?'두 길의 자산이 거의 비슷해요':(d>0?'결혼한 쪽이 ':'혼자인 쪽이 ')+short(Math.abs(d))+'원 더 많아요',120,1170);
+  x.fillStyle=C.mut;x.font='500 28px '+sans;x.fillText('zeus.ai.kr/marriage-vs-single',120,1230);
+}
+function shareText(){var S=SIM.me,M=SIM.hh/2;return '결혼 vs 비혼 시뮬레이터: 65살 내 몫 자산 혼자 '+short(S)+'원, 결혼'+(SIM.o.kids?'(자녀 '+SIM.o.kids+'명)':'')+' '+short(M)+'원. 당신은?'}
+$('shLink').onclick=function(){var url=location.origin+location.pathname+'?'+toQuery(SIM.o),t=shareText();
+  if(navigator.share){navigator.share({title:'결혼 vs 비혼 인생 비용 시뮬레이터',text:t,url:url}).catch(function(){});return}
+  (navigator.clipboard?navigator.clipboard.writeText(t+' '+url):Promise.reject()).then(function(){toast('링크를 복사했어요')},function(){toast('주소창의 링크를 복사해 보내 주세요')})};
+$('shImg').onclick=function(){$('cv').toBlob(function(b){var f=new File([b],'결혼vs비혼-결과.png',{type:'image/png'});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],text:shareText()}).catch(function(){});return}
+  var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='결혼vs비혼-결과.png';document.body.appendChild(a);a.click();a.remove();toast('이미지를 저장했어요')},'image/png')};
+
+sync();
+if(fromQuery()){sync();setTimeout(run,400)}
+
+})();
+</script>
+</body>
+</html>
