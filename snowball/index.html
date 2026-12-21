@@ -26,7 +26,7 @@ h2{font-size:clamp(21px,2.4vw,24px);line-height:1.3;letter-spacing:-.03em;margin
 .intro{padding-block:40px 4px}
 .card{background:var(--card);border-radius:var(--r);box-shadow:var(--sh)}
 
-.gbox{position:relative;width:100%;aspect-ratio:16/9;max-height:82vh;border-radius:var(--r);overflow:hidden;background:#8cc4ff;user-select:none;-webkit-user-select:none;touch-action:none;-webkit-tap-highlight-color:transparent;cursor:none}
+.gbox{position:relative;width:100%;aspect-ratio:16/9;max-height:82vh;border-radius:var(--r);overflow:hidden;background:#8cc4ff;user-select:none;-webkit-user-select:none;touch-action:none;-webkit-tap-highlight-color:transparent;cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36'%3E%3Ccircle cx='18' cy='18' r='14' fill='none' stroke='%23142850' stroke-opacity='.55' stroke-width='5'/%3E%3Ccircle cx='18' cy='18' r='14' fill='none' stroke='white' stroke-width='2.5'/%3E%3Ccircle cx='18' cy='18' r='2.5' fill='white' stroke='%23142850' stroke-opacity='.6'/%3E%3C/svg%3E") 18 18,crosshair}
 .gbox canvas{display:block;width:100%;height:100%}
 .gbox:fullscreen{max-height:none;aspect-ratio:auto;border-radius:0}
 @media (max-width:720px){.gbox{aspect-ratio:3/4;max-height:76vh;border-radius:16px}.wrap.g{padding:0 10px}}
@@ -39,7 +39,7 @@ h2{font-size:clamp(21px,2.4vw,24px);line-height:1.3;letter-spacing:-.03em;margin
 .cross{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border:2.5px solid rgba(255,255,255,.95);border-radius:50%;box-shadow:0 0 0 1.5px rgba(20,40,80,.5),inset 0 0 0 1.5px rgba(20,40,80,.5);left:50%;top:50%}
 .cross::after{content:"";position:absolute;left:50%;top:50%;width:5px;height:5px;margin:-2.5px;border-radius:50%;background:#fff}
 .cross.off{opacity:.35}
-.is-touch .cross{display:none}
+.cross{display:none}
 .pop{position:absolute;left:50%;top:32%;transform:translate(-50%,-50%);text-align:center;white-space:nowrap;opacity:0}
 .pop b{display:block;font-size:clamp(26px,4.6vw,46px);font-weight:900;color:#ffe14a;text-shadow:-2px 0 #1d3b6a,2px 0 #1d3b6a,0 -2px #1d3b6a,0 2px #1d3b6a,0 4px 0 #1d3b6a}
 .pop small{display:block;margin-top:4px;font-size:clamp(14px,2vw,18px);font-weight:800}
@@ -199,8 +199,8 @@ function ridge(x, y, o = 6) { let s = 0, a = 0.5, f = 1; for (let i = 0; i < o; 
 
 /* ---------- 장면 ---------- */
 const cv = $('#cv'), box = $('#gbox');
-const renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
+const renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' });
+let DPR = Math.min(devicePixelRatio, 1.5); renderer.setPixelRatio(DPR);
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.68;
@@ -277,7 +277,7 @@ function fieldH(x, z) {
   return near + hill + mtn;
 }
 const groundGeo = (() => {
-  const N = 300, SPAN = 1500, g = new THREE.PlaneGeometry(2, 2, N, N); g.rotateX(-Math.PI / 2);
+  const N = 220, SPAN = 1500, g = new THREE.PlaneGeometry(2, 2, N, N); g.rotateX(-Math.PI / 2);
   const p = g.attributes.position, uv = g.attributes.uv, col = new Float32Array(p.count * 3);
   for (let i = 0; i < p.count; i++) {
     const u = p.getX(i), w = p.getZ(i);
@@ -354,9 +354,14 @@ const treeMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 
     const e = 2, sl = Math.abs(fieldH(x + e, z) - y) + Math.abs(fieldH(x, z + e) - y); if (sl > 2.2) continue;
     spots.push([x, z, R(2.2, 4)]);
   }
-  const im = new THREE.InstancedMesh(treeGeo, treeMat, spots.length), m = new THREE.Matrix4(), q = new THREE.Quaternion();
-  spots.forEach(([x, z, s], i) => { q.setFromEuler(new THREE.Euler(R(-0.03, 0.03), R(0, TAU), R(-0.03, 0.03))); m.compose(new THREE.Vector3(x, fieldH(x, z) - 0.2, z), q, new THREE.Vector3(s, s * R(0.85, 1.25), s)); im.setMatrixAt(i, m); });
-  im.castShadow = true; im.receiveShadow = true; scene.add(im);
+  // 그림자 범위 안의 가까운 나무만 그림자를 그림 (먼 나무까지 그리면 매 프레임 크게 느려짐)
+  const near = spots.filter(([x, z]) => Math.abs(x) < 70 && z > -110 && z < 30), far = spots.filter(s => !near.includes(s));
+  const m = new THREE.Matrix4(), q = new THREE.Quaternion();
+  for (const [list, shadow] of [[near, true], [far, false]]) {
+    const im = new THREE.InstancedMesh(treeGeo, treeMat, list.length);
+    list.forEach(([x, z, s], i) => { q.setFromEuler(new THREE.Euler(R(-0.03, 0.03), R(0, TAU), R(-0.03, 0.03))); m.compose(new THREE.Vector3(x, fieldH(x, z) - 0.2, z), q, new THREE.Vector3(s, s * R(0.85, 1.25), s)); im.setMatrixAt(i, m); });
+    im.castShadow = shadow; im.receiveShadow = shadow; scene.add(im);
+  }
 }
 // 오두막
 function cabin(x, z, rot, wallC) {
@@ -434,7 +439,7 @@ function snowman(x, z) {
 // 얼음 요새 벽 (플레이어 앞)
 const ICE_Y = 1.15, WALL_Z = -1.0;
 {
-  const ice = new THREE.MeshPhysicalMaterial({ color: '#9fd3e6', roughness: 0.3, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.1, transparent: true, opacity: 0.94, normalMap: SNOW_N, normalScale: new THREE.Vector2(0.25, 0.25), envMapIntensity: 1.6, ior: 1.31, specularIntensity: 1 });
+  const ice = new THREE.MeshStandardMaterial({ color: '#9fd3e6', roughness: 0.18, metalness: 0, transparent: true, opacity: 0.94, normalMap: SNOW_N, normalScale: new THREE.Vector2(0.25, 0.25), envMapIntensity: 1.8 });
   const blocks = [];
   for (let row = 0; row < 3; row++) for (let i = -7; i <= 7; i++) {
     const a = (i + (row % 2 ? 0.5 : 0)) * 0.15, r = 2.0;
@@ -529,10 +534,13 @@ const BALLS = [];
 const ballGeo = lumpy(0.1, 5);
 const PUFF = [];
 const puffGeo = new THREE.IcosahedronGeometry(1, 1);
+const PUFF_POOL = Array.from({ length: 90 }, () => { const m = new THREE.Mesh(puffGeo, new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.9, transparent: true })); m.visible = false; scene.add(m); return m; });
+let puffI = 0;
 function puff(p, n = 10, big = 1) {
   for (let i = 0; i < n; i++) {
-    const m = new THREE.Mesh(puffGeo, new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.9, transparent: true }));
-    m.scale.setScalar(R(0.03, 0.08) * big); m.position.copy(p); scene.add(m);
+    const m = PUFF_POOL[puffI = (puffI + 1) % PUFF_POOL.length];
+    const old = PUFF.findIndex(f => f.m === m); if (old >= 0) PUFF.splice(old, 1);
+    m.visible = true; m.scale.setScalar(R(0.03, 0.08) * big); m.position.copy(p);
     PUFF.push({ m, v: new THREE.Vector3(R(-2, 2), R(0.5, 3.2), R(-2, 2)).multiplyScalar(big), life: R(0.4, 0.9) });
   }
 }
@@ -673,11 +681,13 @@ addEventListener('keydown', e => {
 });
 addEventListener('keyup', e => keys[e.code] = 0);
 addEventListener('blur', () => { for (const k in keys) keys[k] = 0; touchDuck = false; });
-function nPos(e) { const r = box.getBoundingClientRect(); return [((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1, e.clientX - r.left, e.clientY - r.top]; }
+let boxRect = box.getBoundingClientRect();
+addEventListener('scroll', () => boxRect = box.getBoundingClientRect(), { passive: true });
+function nPos(e) { const r = boxRect; return [((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1, e.clientX - r.left, e.clientY - r.top]; }
 let drag = null, touchDuck = false;
 cv.addEventListener('pointermove', e => {
   const [nx, ny, px, py] = nPos(e);
-  if (e.pointerType === 'mouse') { S.aim.set(nx, ny); $('#cross').style.left = px + 'px'; $('#cross').style.top = py + 'px'; }
+  if (e.pointerType === 'mouse') S.aim.set(nx, ny);
   else if (drag && drag.id === e.pointerId) { const dx = e.clientX - drag.x; if (Math.abs(dx) > 8) drag.moved = true; S.yaw = Math.max(-0.9, Math.min(0.9, drag.yaw + dx * 0.004)); }
 });
 cv.addEventListener('pointerdown', e => {
@@ -756,7 +766,7 @@ function step(dt) {
   }
   for (let i = PUFF.length - 1; i >= 0; i--) {
     const f = PUFF[i]; f.life -= dt; f.v.y -= 7 * dt; f.m.position.addScaledVector(f.v, dt); f.m.material.opacity = Math.max(0, f.life * 1.5);
-    if (f.life <= 0) { scene.remove(f.m); f.m.material.dispose(); PUFF.splice(i, 1); }
+    if (f.life <= 0) { f.m.visible = false; PUFF.splice(i, 1); }
   }
 }
 function stepKid(k, dt) {
@@ -807,6 +817,7 @@ function stepKid(k, dt) {
 }
 
 /* ---------- 그리기 ---------- */
+const hudCache = {};
 function updateView(dt) {
   const shake = S.hurt > 0 ? (Math.random() - 0.5) * S.hurt * 0.15 : 0;
   const menu = S.mode === 'menu';
@@ -829,20 +840,27 @@ function updateView(dt) {
   for (const s of SMOKE) { s.t = (s.t + dt) % 6; const k = s.t / 6; s.s.position.set(s.base.x + k * 6 + Math.sin(s.t * 1.3) * 0.6, s.base.y + k * 14, s.base.z - k * 2); s.s.scale.setScalar(1.2 + k * 5); s.s.material.opacity = (1 - k) * 0.6; }
   for (const s of SPLATS) { s.life -= dt; s.m.material.opacity = Math.min(0.95, s.life / 2); }
   hand.userData.ball.visible = S.ammo > 0 && S.throwAnim < 0.3;
-  $('#cross').classList.toggle('off', S.duck > 0.4);
-  $('#hScore').textContent = (S.score || 0).toLocaleString();
-  $('#hKids').textContent = S.mode === 'menu' ? '-' : (S.toSpawn || 0) + (S.alive || 0);
+  const sc = (S.score || 0).toLocaleString(), kd = S.mode === 'menu' ? '-' : String((S.toSpawn || 0) + (S.alive || 0));
+  if (sc !== hudCache.s) $('#hScore').textContent = hudCache.s = sc;
+  if (kd !== hudCache.k) $('#hKids').textContent = hudCache.k = kd;
+  const duckC = S.duck > 0.4; if (duckC !== hudCache.d) { box.style.cursor = (hudCache.d = duckC) ? 'default' : ''; }
   S.kids = S.kids.filter(k => !k.dead);
 }
 function resize() {
-  const w = box.clientWidth, h = box.clientHeight; renderer.setSize(w, h, false);
+  const w = box.clientWidth, h = box.clientHeight; renderer.setSize(w, h, false); boxRect = box.getBoundingClientRect();
   camera.aspect = w / h; camera.fov = w / h < 1 ? 68 : 50; camera.updateProjectionMatrix();
 }
 new ResizeObserver(resize).observe(box); resize();
 let last = performance.now();
+const perf = { t: 0, n: 0, good: 0 };
 function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
   step(dt); updateView(dt); renderer.render(scene, camera);
+  // 느린 컴퓨터면 화면 해상도를 조금씩 낮춰 부드럽게
+  perf.t += dt; perf.n++;
+  if (perf.t > 1.5) { const avg = perf.t / perf.n; perf.t = perf.n = 0;
+    if (avg > 1 / 45 && DPR > 0.75) { DPR = Math.max(0.75, DPR - 0.25); renderer.setPixelRatio(DPR); resize(); }
+    else if (avg < 1 / 58 && DPR < Math.min(devicePixelRatio, 1.5) && ++perf.good > 3) { perf.good = 0; DPR = Math.min(Math.min(devicePixelRatio, 1.5), DPR + 0.25); renderer.setPixelRatio(DPR); resize(); } }
   if (!window.__pause) requestAnimationFrame(frame);
 }
 document.querySelectorAll('#pickDiff button').forEach(b => b.onclick = () => { document.querySelectorAll('#pickDiff button').forEach(x => x.setAttribute('aria-pressed', x === b)); diff = +b.dataset.v; });
