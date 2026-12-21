@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>설산 점프 3D | 스키·스노보드 점프 웹게임, 공중 기술로 최고 점수</title>
+<link rel="canonical" href="https://zeus.ai.kr/ski-jump/">
+<meta name="description" content="눈 덮인 산비탈을 스키나 스노보드로 내려가며 점프대에서 날아올라 회전, 플립, 그랩 기술을 하고 착지하는 무료 3D 웹게임이에요. 깃발 게이트를 통과하고 전나무를 피해 결승선까지 최고 점수에 도전하세요. 설치 없이 PC 키보드와 휴대폰 터치로 바로 할 수 있어요.">
+<meta property="og:title" content="설산 점프 3D | 스키·스노보드 점프 게임">
+<meta property="og:description" content="점프대에서 날아올라 360, 백플립, 그랩! 착지만 잘하면 점수가 쌓여요. 휴대폰에서도 바로 플레이.">
+<meta property="og:url" content="https://zeus.ai.kr/ski-jump/">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://zeus.ai.kr/og/ski-jump.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:site_name" content="생활 계산기 모음">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"설산 점프 3D","url":"https://zeus.ai.kr/ski-jump/","applicationCategory":"GameApplication","genre":["Sports","Arcade"],"gamePlatform":"Web browser","operatingSystem":"Web","inLanguage":"ko","offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},"description":"스키나 스노보드로 설산을 내려가며 점프대에서 공중 기술을 하고 착지하는 무료 3D 웹게임."}</script>
+<style>
+a{color:var(--ac)}
+.wrap{max-width:var(--w);margin:0 auto;padding:0 20px}
+h1{font-size:clamp(28px,4.2vw,42px);line-height:1.22;margin:0 0 12px;letter-spacing:-.04em}
+h2{font-size:clamp(21px,2.4vw,24px);line-height:1.3;letter-spacing:-.03em;margin:0 0 16px}
+.lead{color:var(--sub);margin:0 0 22px;max-width:44em;font-size:16.5px}
+.intro{padding-block:40px 4px}
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--sh)}
+
+/* 게임 화면 */
+.gbox{position:relative;width:100%;aspect-ratio:16/9;max-height:82vh;border-radius:var(--r);overflow:hidden;background:#8cc4ff;user-select:none;-webkit-user-select:none;touch-action:none;-webkit-tap-highlight-color:transparent}
+.gbox canvas{display:block;width:100%;height:100%}
+.gbox:fullscreen{max-height:none;aspect-ratio:auto;border-radius:0}
+@media (max-width:720px){.gbox{aspect-ratio:3/4;max-height:76vh;border-radius:16px}.wrap.g{padding:0 10px}}
+.hud{position:absolute;inset:0;pointer-events:none;font-family:var(--font);color:#fff;text-shadow:0 1px 3px rgba(10,30,60,.55)}
+.hud .tl,.hud .tr{position:absolute;top:12px;display:grid;gap:2px}
+.hud .tl{left:14px}.hud .tr{right:14px;text-align:right}
+.hud b{font-size:clamp(22px,3.4vw,32px);font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.hud small{font-size:12.5px;font-weight:700;opacity:.92}
+.hud .combo{display:inline-block;margin-top:2px;background:#ffcf3a;color:#3a2a00;text-shadow:none;border-radius:8px;padding:1px 8px;font-size:13px;font-weight:800;justify-self:start}
+.hud .combo[hidden]{display:none}
+.prog{position:absolute;left:50%;top:16px;transform:translateX(-50%);width:min(34%,260px);height:8px;border-radius:8px;background:rgba(255,255,255,.35)}
+.prog i{position:absolute;left:0;top:0;bottom:0;border-radius:8px;background:#fff;width:0}
+.prog span{position:absolute;top:-5px;width:4px;height:18px;border-radius:2px;background:#ff6a3d}
+.pop{position:absolute;left:50%;top:30%;transform:translate(-50%,-50%);text-align:center;white-space:nowrap;opacity:0}
+.pop b{display:block;font-size:clamp(24px,4.4vw,44px);font-weight:900;color:#ffe14a;text-shadow:-2px 0 #1d3b6a,2px 0 #1d3b6a,0 -2px #1d3b6a,0 2px #1d3b6a,0 4px 0 #1d3b6a}
+.pop small{display:block;margin-top:4px;font-size:clamp(14px,2vw,18px);font-weight:800}
+.pop.bad b{color:#ff8a80}
+.pop.on{animation:pop 1.6s ease-out forwards}
+@keyframes pop{0%{opacity:0;transform:translate(-50%,-30%) scale(.7)}12%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}22%{transform:translate(-50%,-50%) scale(1)}78%{opacity:1}100%{opacity:0;transform:translate(-50%,-80%)}}
+.hint{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);font-size:13px;font-weight:700;background:rgba(15,40,80,.45);padding:5px 12px;border-radius:20px;white-space:nowrap}
+.gbtn{position:absolute;top:122px;right:12px;display:flex;gap:6px;pointer-events:auto}
+.gbtn button{all:unset;cursor:pointer;width:34px;height:34px;border-radius:10px;background:rgba(15,40,80,.4);color:#fff;display:grid;place-items:center;font-size:16px}
+.gbtn button:hover{background:rgba(15,40,80,.6)}
+
+/* 시작·결과 화면 */
+.ov{position:absolute;inset:0;display:grid;place-items:center;padding:16px;background:linear-gradient(180deg,rgba(20,60,130,.15),rgba(10,30,70,.55));pointer-events:auto;overflow:auto}
+.ov[hidden]{display:none}
+.panel{background:rgba(255,255,255,.96);color:#191f28;border-radius:20px;padding:24px 24px 20px;width:min(440px,100%);display:grid;gap:14px;box-shadow:0 10px 40px rgba(10,30,70,.3)}
+.panel h2{margin:0;font-family:var(--serif);font-size:clamp(26px,4vw,34px);text-align:center;letter-spacing:-.03em}
+.panel h2 small{display:block;font-family:var(--font);font-size:14px;color:#4e5968;font-weight:600;margin-top:4px;letter-spacing:0}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pick button{all:unset;cursor:pointer;border-radius:14px;padding:12px;background:#f3f5f8;border:2px solid transparent;text-align:center;display:grid;gap:2px}
+.pick button b{font-size:17px}
+.pick button span{font-size:12.5px;color:#4e5968}
+.pick button[aria-pressed=true]{border-color:#2f6bf2;background:#edf3ff}
+.go{all:unset;cursor:pointer;text-align:center;background:#2f6bf2;color:#fff;font-weight:800;font-size:18px;padding:14px;border-radius:14px}
+.go:hover{filter:brightness(1.08)}
+.keys{font-size:13px;color:#4e5968;line-height:1.6;margin:0;text-align:center}
+.keys kbd{display:inline-block;min-width:18px;padding:0 5px;border-radius:5px;background:#e9ecf0;color:#191f28;font:700 12px/18px var(--font);text-align:center}
+.res{display:grid;gap:6px;margin:0;padding:0;list-style:none;font-size:15px}
+.res li{display:flex;justify-content:space-between;border-bottom:1px solid #e9ecf0;padding:5px 0}
+.res li b{font-variant-numeric:tabular-nums}
+.big{text-align:center;font-family:var(--serif);font-size:44px;font-weight:700;color:#2f6bf2;line-height:1.1}
+.big small{display:block;font-family:var(--font);font-size:14px;color:#4e5968;font-weight:700}
+.rank{text-align:center;font-weight:800;font-size:16px}
+
+/* 터치 버튼 */
+.touch{position:absolute;left:0;right:0;bottom:0;padding:10px 10px max(10px,env(safe-area-inset-bottom));display:none;justify-content:space-between;align-items:flex-end;pointer-events:none}
+.touch .grp{display:grid;gap:8px;pointer-events:auto}
+.touch .lr{grid-template-columns:repeat(2,auto)}
+.touch .act{grid-template-columns:repeat(2,auto);grid-template-areas:"u j" "d g"}
+.touch button{all:unset;box-sizing:border-box;width:clamp(58px,17vw,76px);height:clamp(52px,14vw,64px);border-radius:16px;background:rgba(255,255,255,.32);border:2px solid rgba(255,255,255,.7);color:#fff;font:800 15px/1 var(--font);display:grid;place-items:center;text-shadow:0 1px 2px rgba(0,0,0,.4);-webkit-touch-callout:none}
+.touch button.on{background:rgba(255,225,74,.85);color:#3a2a00;text-shadow:none}
+.touch button[data-k=J]{grid-area:j;background:rgba(47,107,242,.7)}
+.touch button[data-k=G]{grid-area:g}
+.touch button[data-k=U]{grid-area:u}
+.touch button[data-k=D]{grid-area:d}
+.is-touch .touch{display:flex}
+.is-touch .hint{display:none}
+
+.how{margin-top:40px}
+.how .card{padding:24px 26px}
+.how table{width:100%;border-collapse:collapse;font-size:15px}
+.how th,.how td{text-align:left;padding:9px 6px;border-bottom:1px solid var(--ln);vertical-align:top}
+.how th{color:var(--sub);font-weight:700;white-space:nowrap}
+.how kbd{display:inline-block;min-width:20px;padding:0 6px;border-radius:6px;background:var(--fill);font:700 13px/22px var(--font);text-align:center}
+.how ul{margin:0;padding-left:1.2em;line-height:1.8}
+.more{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:14px}
+.more a{display:grid;gap:4px;padding:18px;text-decoration:none;color:var(--ink)}
+.more a span{color:var(--sub);font-size:14px}
+footer{max-width:calc(var(--w) - 40px);margin:56px auto 0;padding:28px 0 44px;border-top:1px solid var(--ln);font-size:14px;color:var(--mut)}
+footer .wrap{padding:0}
+footer a{color:var(--sub)}
+</style>
+<meta name="google-adsense-account" content="ca-pub-1412272023846411">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1412272023846411" crossorigin="anonymous"></script>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700&display=swap">
+<link rel="stylesheet" href="/assets/site.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js"}}</script>
+</head>
+<body>
+<header class="gnb"><div class="gnb-in"><a class="gnb-logo" href="/">생활 계산기 모음</a><nav><a href="/">홈</a><a href="/#calc">계산기</a><a href="/news/">경제 뉴스</a><a href="/quiz/">경제 퀴즈</a><a href="/#games" aria-current="page">게임</a></nav></div></header>
+
+<main class="wrap g">
+<section class="intro">
+  <h1>설산 점프 3D</h1>
+  <p class="lead">눈 덮인 산비탈을 스키나 스노보드로 내려가요. 점프대에서 날아오르면 <b>회전, 플립, 그랩</b> 기술을 하고, 몸을 바로 세워 착지하면 점수가 쌓여요. 깃발 사이를 지나고 전나무를 피해 결승선까지 달리세요.</p>
+</section>
+
+<div class="gbox" id="gbox">
+  <canvas id="cv" aria-label="설산 점프 3D 게임 화면"></canvas>
+  <div class="hud" id="hud">
+    <div class="tl"><small>점수</small><b id="hScore">0</b><span class="combo" id="hCombo" hidden>x1.5</span></div>
+    <div class="prog" id="prog"><i id="hProg"></i></div>
+    <div class="tr"><small>속도</small><b id="hSpeed">0<small> km/h</small></b><small id="hTime">0.0초</small></div>
+    <div class="gbtn"><button type="button" id="bCam" title="카메라 바꾸기 (C)" aria-label="카메라 바꾸기">🎥</button><button type="button" id="bFull" title="전체 화면" aria-label="전체 화면">⛶</button></div>
+    <div class="pop" id="pop"><b></b><small></small></div>
+    <div class="hint" id="hint">←→ 방향 · ↑ 웅크리기 · 스페이스 점프 · 공중에서 ←→ 회전 ↑↓ 플립 · Shift 그랩</div>
+  </div>
+  <div class="touch" id="touch">
+    <div class="grp lr"><button type="button" data-k="L" aria-label="왼쪽">◀</button><button type="button" data-k="R" aria-label="오른쪽">▶</button></div>
+    <div class="grp act"><button type="button" data-k="U" aria-label="웅크리기 또는 앞 플립">▲</button><button type="button" data-k="J">점프</button><button type="button" data-k="D" aria-label="브레이크 또는 뒤 플립">▼</button><button type="button" data-k="G">그랩</button></div>
+  </div>
+  <div class="ov" id="ovStart">
+    <div class="panel">
+      <h2>설산 점프 3D<small>점프대 6개, 결승선까지 최고 점수에 도전!</small></h2>
+      <div class="pick" id="pickGear">
+        <button type="button" data-v="board" aria-pressed="true"><b>🏂 스노보드</b><span>회전이 빨라요</span></button>
+        <button type="button" data-v="ski" aria-pressed="false"><b>⛷️ 스키</b><span>속도가 빨라요</span></button>
+      </div>
+      <button type="button" class="go" id="bStart">출발하기</button>
+      <p class="keys" id="keysPC"><kbd>←</kbd><kbd>→</kbd> 방향 · <kbd>↑</kbd> 웅크려 가속 · <kbd>↓</kbd> 브레이크 · <kbd>Space</kbd> 점프<br>공중: <kbd>←</kbd><kbd>→</kbd> 회전 · <kbd>↑</kbd><kbd>↓</kbd> 플립 · <kbd>Shift</kbd> 그랩 · <kbd>C</kbd> 카메라</p>
+      <p class="keys" id="keysTouch" hidden>왼쪽 ◀ ▶ 방향(공중에선 회전) · ▲ 웅크리기(공중에선 앞 플립) · ▼ 브레이크(뒤 플립) · 점프 · 그랩<br>착지할 땐 몸을 똑바로, 그랩은 손을 떼세요!</p>
+    </div>
+  </div>
+  <div class="ov" id="ovEnd" hidden>
+    <div class="panel">
+      <h2>결승선 통과!</h2>
+      <div class="big" id="eScore">0<small>최종 점수</small></div>
+      <div class="rank" id="eRank"></div>
+      <ul class="res" id="eList"></ul>
+      <button type="button" class="go" id="bAgain">다시 타기</button>
+    </div>
+  </div>
+</div>
+
+<section class="how">
+  <h2>이렇게 해요</h2>
+  <div class="card">
+    <table>
+      <tr><th>달릴 때</th><td><kbd>←</kbd> <kbd>→</kbd> 방향 바꾸기 · <kbd>↑</kbd> 웅크려서 더 빠르게 · <kbd>↓</kbd> 브레이크 · <kbd>Space</kbd> 점프 (점프대 끝에서 누르면 더 높이)</td></tr>
+      <tr><th>공중에서</th><td><kbd>←</kbd> <kbd>→</kbd> 몸 돌리기(180·360·540…) · <kbd>↑</kbd> 앞으로 플립 · <kbd>↓</kbd> 뒤로 플립 · <kbd>Shift</kbd>(또는 <kbd>X</kbd>) 누르고 있으면 그랩</td></tr>
+      <tr><th>착지</th><td>땅에 닿기 전에 몸을 똑바로 세우고 그랩 버튼에서 손을 떼야 해요. 거의 맞으면 자동으로 맞춰 줘요.</td></tr>
+      <tr><th>휴대폰</th><td>화면 아래 버튼으로 같은 조작을 해요. ◀ ▶은 방향과 회전, ▲ ▼은 웅크리기·브레이크와 플립이에요.</td></tr>
+      <tr><th>점수</th><td>오래 날수록, 많이 돌수록 높아요. 플립은 한 바퀴에 600점, 그랩은 오래 잡을수록 더 줘요. 연속으로 깨끗하게 착지하면 배수가 최대 3배까지 올라가요. 깃발 게이트 통과 100점, 결승 시간이 빠르면 보너스.</td></tr>
+    </table>
+  </div>
+  <div class="more">
+    <a class="card" href="/civil-war/"><b>남북전쟁 전략 게임 1861</b><span>지도에서 군대를 옮기고 실시간 전투를 지휘해요.</span></a>
+    <a class="card" href="/house-game/"><b>내 집 마련 시뮬레이터</b><span>몇 살에 서울 아파트를 살 수 있을까요?</span></a>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap">
+  <p>설산 점프 3D는 직접 만든 창작 게임이에요. 기록은 이 기기의 브라우저에만 저장돼요.</p>
+  <p><a href="/">계산기 모음</a> · <a href="/civil-war/">남북전쟁 전략 게임</a> · <a href="/house-game/">내 집 마련 시뮬레이터</a> · <a href="/about/">사이트 소개</a> · <a href="/privacy/">개인정보처리방침</a></p>
+</div></footer>
+
+<script type="module">
+import * as THREE from 'three';
+
+const $ = s => document.querySelector(s);
+const G = 9.8, TAU = Math.PI * 2;
+const isTouch = matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window;
+if (isTouch) { document.documentElement.classList.add('is-touch'); $('#keysPC').hidden = true; $('#keysTouch').hidden = false; }
+
+/* ---------- 코스 ---------- */
+// s = 출발점에서 내려간 거리(m), x = 좌우. 화면 좌표: z = -s
+const KICK = [
+  { s: 170, x: 0, w: 12, L: 12, H: 2.2 },
+  { s: 410, x: -4, w: 12, L: 12, H: 2.4 },
+  { s: 650, x: 4, w: 12, L: 12, H: 2.5 },
+  { s: 890, x: 0, w: 13, L: 13, H: 2.7 },
+  { s: 1130, x: -4, w: 13, L: 13, H: 2.8 },
+  { s: 1370, x: 3, w: 14, L: 14, H: 3.0 },
+];
+KICK.forEach(k => k.lip = k.s + k.L);
+const FIN = 1580, SMIN = -80, SMAX = 1760, DS = 0.5, HALF = 20.5;
+const NH = Math.round((SMAX - SMIN) / DS) + 1;
+const HT = new Float32Array(NH);
+(function buildHeights() {
+  const ang = new Float32Array(NH);
+  for (let i = 0; i < NH; i++) {
+    const s = SMIN + i * DS;
+    let a = 15;
+    if (s < 0) a = 1.5; else if (s < 30) a = 1.5 + s / 30 * 13.5;
+    for (const k of KICK) {
+      if (s > k.s - 40 && s < k.lip) a = 9;
+      else if (s >= k.lip + 2 && s < k.lip + 75) a = 21;
+    }
+    if (s > FIN + 8) a = 2;
+    ang[i] = a;
+  }
+  // 경사 변화를 부드럽게 (12m 이동 평균)
+  const w = 24, sm = new Float32Array(NH);
+  for (let i = 0; i < NH; i++) {
+    let t = 0, n = 0;
+    for (let j = i - w; j <= i + w; j++) if (j >= 0 && j < NH) { t += ang[j]; n++; }
+    sm[i] = t / n;
+  }
+  // 점프대 바로 뒤 착지 언덕은 부드럽게 하지 않으면 떨어지는 맛이 줄어서 그대로 둠
+  let h = 0;
+  for (let i = 0; i < NH; i++) { HT[i] = h; h -= Math.tan(sm[i] * Math.PI / 180) * DS; }
+  const off = HT[Math.round(-SMIN / DS)];
+  for (let i = 0; i < NH; i++) HT[i] -= off;
+})();
+function baseS(s) {
+  const f = (Math.min(Math.max(s, SMIN), SMAX) - SMIN) / DS, i = Math.min(Math.floor(f), NH - 2), t = f - i;
+  return HT[i] * (1 - t) + HT[i + 1] * t;
+}
+function bank(x) { const a = Math.abs(x); return a > 21 ? 0.16 * (a - 21) + 0.0022 * (a - 21) ** 2 : 0; }
+function bump(x, s) { return 0.18 * Math.sin(s * 0.13 + x * 0.21) * Math.sin(x * 0.17 + s * 0.031); }
+function kickAt(x, s) {
+  for (const k of KICK) if (s >= k.s && s < k.lip && Math.abs(x - k.x) < k.w / 2) return [k, k.H * ((s - k.s) / k.L) ** 2];
+  return null;
+}
+function ground(x, s) { const kk = kickAt(x, s); return baseS(s) + bank(x) + bump(x, s) + (kk ? kk[1] : 0); }
+
+/* 장애물(코스 안 전나무)과 깃발 게이트 */
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const GATES = [], OBST = [];
+{
+  const segs = [[40, KICK[0].s - 45]];
+  for (let i = 0; i < KICK.length; i++) segs.push([KICK[i].lip + 95, (KICK[i + 1] ? KICK[i + 1].s - 45 : FIN - 20)]);
+  for (const [a, b] of segs) {
+    const n = Math.max(1, Math.floor((b - a) / 45));
+    for (let j = 0; j < n; j++) {
+      const s = a + (j + 0.5) * (b - a) / n;
+      GATES.push({ s, x: (rnd() - 0.5) * 18, w: 7.5, done: false });
+    }
+    for (let s = a; s < b; s += 18 + rnd() * 18) {
+      if (GATES.some(g => Math.abs(g.s - s) < 10)) continue;
+      const side = rnd() < 0.5 ? -1 : 1;
+      OBST.push({ s, x: side * (11 + rnd() * 8), r: 1.1 });
+    }
+  }
+}
+
+/* ---------- 3D 장면 ---------- */
+const cv = $('#cv'), box = $('#gbox');
+const renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+const scene = new THREE.Scene();
+const SKY_TOP = new THREE.Color('#2a6fe0'), SKY_HOR = new THREE.Color('#cfe6ff');
+scene.fog = new THREE.Fog(SKY_HOR, 260, 1900);
+const camera = new THREE.PerspectiveCamera(60, 16 / 9, 0.3, 5000);
+
+// 하늘
+{
+  const g = new THREE.SphereGeometry(4000, 24, 12);
+  const m = new THREE.ShaderMaterial({
+    side: THREE.BackSide, depthWrite: false, fog: false,
+    uniforms: { top: { value: SKY_TOP }, hor: { value: SKY_HOR } },
+    vertexShader: 'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader: 'uniform vec3 top;uniform vec3 hor;varying vec3 p;void main(){float h=normalize(p).y;float t=smoothstep(-.05,.45,h);gl_FragColor=vec4(mix(hor,top,t),1.);}'
+  });
+  const sky = new THREE.Mesh(g, m); sky.renderOrder = -1; scene.add(sky); scene.userData.sky = sky;
+}
+scene.add(new THREE.HemisphereLight('#dff0ff', '#8fa6c8', 1.25));
+const sun = new THREE.DirectionalLight('#fff6e8', 2.1);
+sun.castShadow = true;
+sun.shadow.mapSize.set(1024, 1024);
+Object.assign(sun.shadow.camera, { left: -28, right: 28, top: 28, bottom: -28, near: 1, far: 140 });
+sun.shadow.bias = -0.0006;
+scene.add(sun, sun.target);
+const SUN_OFF = new THREE.Vector3(-30, 60, 25);
+
+// 지면
+{
+  const W = 240, nx = 120, ns = 900;
+  const g = new THREE.PlaneGeometry(W, SMAX - SMIN, nx, ns);
+  g.rotateX(-Math.PI / 2);
+  const pos = g.attributes.position, col = new Float32Array(pos.count * 3);
+  const c = new THREE.Color(), snow = new THREE.Color('#ffffff'), blue = new THREE.Color('#d6e6fb'), rock = new THREE.Color('#7d8aa0');
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i), z = pos.getZ(i);
+    const sw = (SMIN + SMAX) / 2 - z;
+    const y = baseS(sw) + bank(x) + bump(x, sw);
+    pos.setY(i, y); pos.setZ(i, -sw);
+    const n = Math.sin(x * 0.31 + sw * 0.07) * Math.sin(sw * 0.13 - x * 0.05);
+    c.copy(snow).lerp(blue, 0.25 + 0.25 * n);
+    if (Math.abs(x) > 26) c.lerp(blue, 0.25);
+    if (Math.abs(x) > 60 && Math.sin(x * 0.09 + sw * 0.021) * Math.cos(sw * 0.05) > 0.55) c.lerp(rock, 0.7);
+    col.set([c.r, c.g, c.b], i * 3);
+  }
+  g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  g.computeVertexNormals();
+  const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true }));
+  m.receiveShadow = true;
+  scene.add(m);
+}
+
+// 여러 도형을 한 덩어리로 (색 포함)
+function merge(parts) {
+  let n = 0; const gs = parts.map(([g, color]) => { const ng = g.index ? g.toNonIndexed() : g; n += ng.attributes.position.count; return [ng, new THREE.Color(color)]; });
+  const P = new Float32Array(n * 3), N = new Float32Array(n * 3), C = new Float32Array(n * 3); let o = 0;
+  for (const [g, c] of gs) {
+    g.computeVertexNormals();
+    P.set(g.attributes.position.array, o * 3); N.set(g.attributes.normal.array, o * 3);
+    for (let i = 0; i < g.attributes.position.count; i++) C.set([c.r, c.g, c.b], (o + i) * 3);
+    o += g.attributes.position.count;
+  }
+  const out = new THREE.BufferGeometry();
+  out.setAttribute('position', new THREE.BufferAttribute(P, 3));
+  out.setAttribute('normal', new THREE.BufferAttribute(N, 3));
+  out.setAttribute('color', new THREE.BufferAttribute(C, 3));
+  return out;
+}
+const flatMat = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true });
+
+// 전나무
+const treeGeo = (() => {
+  const p = [[new THREE.CylinderGeometry(0.18, 0.25, 1.2, 6).translate(0, 0.6, 0), '#6b4a2f']];
+  const lv = [[1.9, 2.2, 1.0], [1.55, 1.9, 2.1], [1.15, 1.6, 3.1], [0.7, 1.3, 4.0]];
+  for (const [r, h, y] of lv) {
+    p.push([new THREE.ConeGeometry(r, h, 7).translate(0, y + h / 2, 0), '#1f5b3e']);
+    p.push([new THREE.ConeGeometry(r * 0.55, h * 0.45, 7).translate(0, y + h * 0.78, 0), '#f4f9ff']);
+  }
+  return merge(p);
+})();
+const treeSpots = [];
+for (const o of OBST) treeSpots.push([o.x, o.s, 0.9 + rnd() * 0.3]);
+for (let s = SMIN; s < SMAX; s += 3.2) for (const side of [-1, 1]) {
+  if (rnd() < 0.62) treeSpots.push([side * (24 + rnd() * 10), s + rnd() * 3, 0.9 + rnd() * 0.6]);
+  if (rnd() < 0.55) treeSpots.push([side * (36 + rnd() * 80), s + rnd() * 3, 1 + rnd() * 1.1]);
+}
+{
+  const im = new THREE.InstancedMesh(treeGeo, flatMat, treeSpots.length), m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler();
+  treeSpots.forEach(([x, s, sc], i) => {
+    e.set(0, rnd() * TAU, 0); q.setFromEuler(e);
+    m.compose(new THREE.Vector3(x, ground(x, s) - 0.15, -s), q, new THREE.Vector3(sc, sc * (0.9 + rnd() * 0.3), sc));
+    im.setMatrixAt(i, m);
+  });
+  im.castShadow = true; im.receiveShadow = true;
+  scene.add(im);
+}
+
+// 먼 산
+{
+  const parts = [];
+  for (let i = 0; i < 46; i++) {
+    const side = i % 2 ? 1 : -1;
+    const z = 300 - (i / 46) * 2600 - rnd() * 120;
+    const x = i > 40 ? (rnd() - 0.5) * 1400 : side * (420 + rnd() * 600);
+    const zz = i > 40 ? -2300 - rnd() * 300 : z;
+    const r = 180 + rnd() * 260, h = 260 + rnd() * 420;
+    const g = new THREE.ConeGeometry(r, h, 9, 4).toNonIndexed();
+    const pos = g.attributes.position, col = new Float32Array(pos.count * 3);
+    for (let j = 0; j < pos.count; j++) {
+      let px = pos.getX(j), py = pos.getY(j), pz = pos.getZ(j);
+      const k = (py + h / 2) / h;
+      const jit = (Math.sin(px * 0.05 + i) + Math.cos(pz * 0.04 - i)) * 18 * (1 - k);
+      pos.setXYZ(j, px + jit, py, pz - jit);
+      const sn = k > 0.5 || (k > 0.22 && Math.sin(px * 0.08 + pz * 0.03 + i * 3) > 0.15);
+      const c = new THREE.Color(sn ? '#f3f8ff' : (k < 0.2 ? '#5f7593' : '#8193ad'));
+      col.set([c.r, c.g, c.b], j * 3);
+    }
+    g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    g.computeVertexNormals();
+    g.translate(x, baseS(Math.min(Math.max(-zz, 0), SMAX)) - 140 + h / 2, zz);
+    parts.push(g);
+  }
+  for (const g of parts) scene.add(new THREE.Mesh(g, flatMat));
+}
+
+// 점프대
+const kickMat = new THREE.MeshLambertMaterial({ vertexColors: true });
+function kickerMesh(k) {
+  const P = [], C = [], push = (a, c) => { P.push(...a); C.push(...c, ...c, ...c); };
+  const top = new THREE.Color('#fbfdff'), side = new THREE.Color('#c9dcf5'), lipc = new THREE.Color('#e24b3b');
+  const n = 14, xl = k.x - k.w / 2, xr = k.x + k.w / 2;
+  const pt = (x, s, up) => [x, baseS(s) + bank(x) + bump(x, s) + (up ? k.H * ((s - k.s) / k.L) ** 2 : -0.4), -s];
+  for (let i = 0; i < n; i++) {
+    const s0 = k.s + k.L * i / n, s1 = k.s + k.L * (i + 1) / n;
+    const c = (i >= n - 1 ? lipc : top).toArray();
+    const a = pt(xl, s0, 1), b = pt(xr, s0, 1), cc = pt(xr, s1, 1), d = pt(xl, s1, 1);
+    push([...a, ...b, ...cc], c); push([...a, ...cc, ...d], c);
+    for (const [x, sg] of [[xl, -1], [xr, 1]]) {
+      const t0 = pt(x, s0, 1), t1 = pt(x, s1, 1), b0 = pt(x, s0, 0), b1 = pt(x, s1, 0);
+      if (sg > 0) { push([...b0, ...t1, ...t0], side.toArray()); push([...b0, ...b1, ...t1], side.toArray()); }
+      else { push([...b0, ...t0, ...t1], side.toArray()); push([...b0, ...t1, ...b1], side.toArray()); }
+    }
+  }
+  const a = pt(xl, k.lip, 1), b = pt(xr, k.lip, 1), c = pt(xr, k.lip, 0), d = pt(xl, k.lip, 0);
+  push([...a, ...c, ...b], side.toArray()); push([...a, ...d, ...c], side.toArray());
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3));
+  g.computeVertexNormals();
+  const m = new THREE.Mesh(g, kickMat); m.castShadow = m.receiveShadow = true;
+  return m;
+}
+// 깃발
+const flags = [];
+const poleGeo = new THREE.CylinderGeometry(0.05, 0.05, 2.6, 6).translate(0, 1.3, 0);
+const poleMat = new THREE.MeshLambertMaterial({ color: '#f2f2f2' });
+const flagGeo = new THREE.BufferGeometry();
+flagGeo.setAttribute('position', new THREE.Float32BufferAttribute([0, 2.55, 0, 0, 1.75, 0, 1.0, 2.15, 0], 3));
+flagGeo.computeVertexNormals();
+function addFlag(x, s, color, dir = 1) {
+  const g = new THREE.Group();
+  g.add(new THREE.Mesh(poleGeo, poleMat));
+  const f = new THREE.Mesh(flagGeo, new THREE.MeshLambertMaterial({ color, side: THREE.DoubleSide }));
+  f.scale.x = dir; g.add(f);
+  g.position.set(x, ground(x, s), -s);
+  g.children.forEach(c => c.castShadow = true);
+  scene.add(g); flags.push({ f, ph: rnd() * 6 });
+}
+for (const k of KICK) {
+  scene.add(kickerMesh(k));
+  addFlag(k.x - k.w / 2 - 0.8, k.lip - 0.5, '#ff7a1a', -1);
+  addFlag(k.x + k.w / 2 + 0.8, k.lip - 0.5, '#ff7a1a', 1);
+}
+for (const g of GATES) {
+  addFlag(g.x - g.w / 2, g.s, '#e23b3b', -1);
+  addFlag(g.x + g.w / 2, g.s, '#2f6bf2', 1);
+}
+
+// 코스 양쪽 안전망
+{
+  const segs = [];
+  for (let s = -10; s < SMAX - 10; s += 4) for (const x of [-HALF - 0.8, HALF + 0.8]) segs.push([x, s]);
+  const netGeo = new THREE.BoxGeometry(0.06, 1.0, 4.05).translate(0, 0.6, -2);
+  const postGeo = new THREE.CylinderGeometry(0.06, 0.06, 1.3, 5).translate(0, 0.65, 0);
+  const net = new THREE.InstancedMesh(netGeo, new THREE.MeshLambertMaterial({ color: '#ff6a2a', transparent: true, opacity: 0.85 }), segs.length);
+  const post = new THREE.InstancedMesh(postGeo, new THREE.MeshLambertMaterial({ color: '#5a4636' }), segs.length);
+  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), one = new THREE.Vector3(1, 1, 1);
+  segs.forEach(([x, s], i) => {
+    const y0 = ground(x, s), y1 = ground(x, s + 4);
+    e.set(Math.atan2(y1 - y0, 4), 0, 0); q.setFromEuler(e);
+    m.compose(new THREE.Vector3(x, y0, -s), q, one); net.setMatrixAt(i, m);
+    m.compose(new THREE.Vector3(x, y0, -s), new THREE.Quaternion(), one); post.setMatrixAt(i, m);
+  });
+  scene.add(net, post);
+}
+
+// 글씨 현수막
+function bannerTex(text, bg, fg) {
+  const c = document.createElement('canvas'); c.width = 1024; c.height = 160;
+  const x = c.getContext('2d'); x.fillStyle = bg; x.fillRect(0, 0, 1024, 160);
+  x.fillStyle = fg; x.font = '900 96px "Pretendard Variable",sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.fillText(text, 512, 84);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+}
+function arch(s, text, bg, fg) {
+  const g = new THREE.Group(), y = ground(0, s);
+  const pm = new THREE.MeshLambertMaterial({ color: '#33415c' });
+  for (const x of [-HALF + 1, HALF - 1]) { const p = new THREE.Mesh(new THREE.BoxGeometry(0.5, 7, 0.5), pm); p.position.set(x, 3.5, 0); p.castShadow = true; g.add(p); }
+  const b = new THREE.Mesh(new THREE.BoxGeometry(2 * HALF - 1.5, 2.2, 0.3), [pm, pm, pm, pm, new THREE.MeshBasicMaterial({ map: bannerTex(text, bg, fg) }), new THREE.MeshBasicMaterial({ map: bannerTex(text, bg, fg) })]);
+  b.position.y = 6.6; g.add(b);
+  g.position.set(0, y, -s); scene.add(g);
+}
+arch(4, '설산 점프  START', '#2f6bf2', '#ffffff');
+arch(FIN, 'FINISH  결승', '#e23b3b', '#ffffff');
+// 출발 오두막
+{
+  const g = new THREE.Group();
+  const wall = new THREE.Mesh(new THREE.BoxGeometry(6, 3.2, 5), new THREE.MeshLambertMaterial({ color: '#8a5a36' }));
+  wall.position.y = 1.6;
+  const roof = new THREE.Mesh(new THREE.ConeGeometry(4.8, 2.4, 4), new THREE.MeshLambertMaterial({ color: '#f6faff', flatShading: true }));
+  roof.position.y = 4.4; roof.rotation.y = Math.PI / 4;
+  g.add(wall, roof); g.children.forEach(c => { c.castShadow = c.receiveShadow = true; });
+  g.position.set(-14, ground(-14, -18), 18); scene.add(g);
+}
+
+/* ---------- 선수 ---------- */
+const rider = new THREE.Group(), tilt = new THREE.Group(), trick = new THREE.Group(), pose = new THREE.Group();
+rider.add(tilt); tilt.add(trick); trick.position.y = 0.85; trick.add(pose); pose.position.y = -0.85;
+scene.add(rider);
+const M = c => new THREE.MeshLambertMaterial({ color: c });
+const parts = {};
+function part(w, h, d, c, x, y, z, parent = pose) { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), M(c)); m.position.set(x, y, z); m.castShadow = true; parent.add(m); return m; }
+let gearGroup = null;
+function buildRider(gear) {
+  pose.clear();
+  const body = new THREE.Group(); pose.add(body);
+  if (gear === 'board') body.rotation.y = Math.PI / 2;
+  parts.body = body;
+  // 다리 (무릎 굽힘용 그룹)
+  for (const sx of [-1, 1]) {
+    const leg = new THREE.Group(); leg.position.set(sx * 0.17, 0.95, 0); body.add(leg);
+    part(0.2, 0.9, 0.22, '#23305a', 0, -0.45, 0, leg);
+    part(0.24, 0.16, 0.34, '#2b2b2b', 0, -0.88, -0.05, leg);
+    parts['leg' + sx] = leg;
+  }
+  const torso = new THREE.Group(); torso.position.y = 0.95; body.add(torso); parts.torso = torso;
+  part(0.5, 0.62, 0.3, '#ff6a3d', 0, 0.32, 0, torso);
+  part(0.52, 0.08, 0.32, '#ffd23f', 0, 0.12, 0, torso);
+  part(0.2, 0.2, 0.2, '#f1c7a5', 0, 0.74, 0, torso);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.17, 12, 8), M('#ffd23f')); head.position.y = 0.82; head.castShadow = true; torso.add(head);
+  part(0.28, 0.08, 0.06, '#1f2b44', 0, 0.8, -0.15, torso); // 고글
+  for (const sx of [-1, 1]) {
+    const arm = new THREE.Group(); arm.position.set(sx * 0.31, 0.58, 0); torso.add(arm);
+    part(0.14, 0.58, 0.16, '#ff6a3d', 0, -0.28, 0, arm);
+    part(0.15, 0.13, 0.15, '#1f2b44', 0, -0.6, 0, arm);
+    arm.rotation.z = sx * 0.35;
+    parts['arm' + sx] = arm;
+  }
+  if (gear === 'board') {
+    const b = part(0.3, 0.06, 1.55, '#18b3a6', 0, 0.03, 0);
+    part(0.31, 0.065, 0.2, '#0e6f67', 0, 0.035, -0.7); part(0.31, 0.065, 0.2, '#0e6f67', 0, 0.035, 0.7);
+    parts['leg-1'].position.x = -0.22; parts['leg1'].position.x = 0.22; // 보드: 발을 넓게
+  } else {
+    for (const sx of [-1, 1]) {
+      part(0.1, 0.04, 1.75, '#2f6bf2', sx * 0.17, 0.02, -0.1);
+      part(0.1, 0.04, 0.2, '#2f6bf2', sx * 0.17, 0.07, -0.98).rotation.x = 0.5;
+      const pole = part(0.03, 1.1, 0.03, '#d0d6e0', 0, -0.95, 0.15, parts['arm' + sx]); pole.rotation.x = 0.4;
+    }
+  }
+}
+
+/* 눈보라 입자 */
+const NP = 260, pPos = new Float32Array(NP * 3), pVel = new Float32Array(NP * 3), pLife = new Float32Array(NP);
+const pGeo = new THREE.BufferGeometry(); pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+const pts = new THREE.Points(pGeo, new THREE.PointsMaterial({ color: '#ffffff', size: 0.22, transparent: true, opacity: 0.9, depthWrite: false }));
+pts.frustumCulled = false; scene.add(pts);
+let pIdx = 0;
+function spray(x, y, z, n, vx, vy, vz, spread) {
+  for (let i = 0; i < n; i++) {
+    const j = pIdx = (pIdx + 1) % NP;
+    pPos.set([x + (Math.random() - 0.5) * 0.6, y + 0.1, z + (Math.random() - 0.5) * 0.6], j * 3);
+    pVel.set([vx + (Math.random() - 0.5) * spread, vy + Math.random() * spread, vz + (Math.random() - 0.5) * spread], j * 3);
+    pLife[j] = 0.5 + Math.random() * 0.5;
+  }
+}
+function stepParticles(dt) {
+  for (let j = 0; j < NP; j++) {
+    if (pLife[j] <= 0) { pPos[j * 3 + 1] = -1e5; continue; }
+    pLife[j] -= dt; pVel[j * 3 + 1] -= 6 * dt;
+    pPos[j * 3] += pVel[j * 3] * dt; pPos[j * 3 + 1] += pVel[j * 3 + 1] * dt; pPos[j * 3 + 2] += pVel[j * 3 + 2] * dt;
+  }
+  pGeo.attributes.position.needsUpdate = true;
+}
+
+/* ---------- 입력 ---------- */
+const keys = { L: 0, R: 0, U: 0, D: 0, J: 0, G: 0 };
+const KMAP = { ArrowLeft: 'L', KeyA: 'L', ArrowRight: 'R', KeyD: 'R', ArrowUp: 'U', KeyW: 'U', ArrowDown: 'D', KeyS: 'D', Space: 'J', ShiftLeft: 'G', ShiftRight: 'G', KeyX: 'G', KeyK: 'G' };
+let jumpAt = -9;
+function press(k, on) {
+  if (k === 'J' && on && !keys.J) jumpAt = clock;
+  keys[k] = on ? 1 : 0;
+}
+addEventListener('keydown', e => {
+  if (e.code === 'KeyC' && !e.repeat) { toggleCam(); return; }
+  const k = KMAP[e.code]; if (!k || state.mode !== 'play') return;
+  e.preventDefault(); if (!e.repeat) press(k, true);
+});
+addEventListener('keyup', e => { const k = KMAP[e.code]; if (k) press(k, false); });
+addEventListener('blur', () => Object.keys(keys).forEach(k => keys[k] = 0));
+document.querySelectorAll('.touch button').forEach(b => {
+  const k = b.dataset.k;
+  const on = e => { e.preventDefault(); b.setPointerCapture?.(e.pointerId); b.classList.add('on'); press(k, true); };
+  const off = e => { b.classList.remove('on'); press(k, false); };
+  b.addEventListener('pointerdown', on);
+  b.addEventListener('pointerup', off); b.addEventListener('pointercancel', off); b.addEventListener('lostpointercapture', off);
+  b.addEventListener('contextmenu', e => e.preventDefault());
+});
+
+/* ---------- 상태 ---------- */
+let clock = 0, camMode = 0, gear = 'board';
+const state = { mode: 'menu' };
+function reset() {
+  Object.assign(state, {
+    mode: 'play', x: 0, s: 0, y: ground(0, 0), v: 4, head: 0, vy: 0, air: false, airT: 0,
+    spin: 0, flip: 0, grabT: 0, crashT: 0, crashSpin: 0, t: 0, score: 0, trickPts: 0, gatePts: 0, gates: 0,
+    combo: 1, best: { name: '', pts: 0 }, crashes: 0, landed: 0, fromKick: false, onKickT: -9, pitch: 0, roll: 0, finished: false
+  });
+  GATES.forEach(g => g.done = false);
+  OBST.forEach(o => o.hit = false);
+  showPop('출발!', '');
+}
+function showPop(t, sub, bad) {
+  const p = $('#pop'); p.classList.remove('on', 'bad'); void p.offsetWidth;
+  p.querySelector('b').textContent = t; p.querySelector('small').textContent = sub || '';
+  if (bad) p.classList.add('bad'); p.classList.add('on');
+}
+const nearest = (a, step) => Math.round(a / step) * step;
+
+function crash(msg) {
+  const S = state;
+  S.crashT = 1.5; S.air = false; S.v *= 0.3; S.combo = 1; S.crashes++;
+  S.crashSpin = (Math.random() < 0.5 ? -1 : 1) * (6 + Math.random() * 4);
+  S.spin = 0; S.flip = 0; S.grabT = 0; S.y = ground(S.x, S.s);
+  spray(rider.position.x, rider.position.y, rider.position.z, 40, 0, 3, 0, 5);
+  showPop('넘어졌어요!', msg, true);
+}
+function land() {
+  const S = state, airT = S.airT;
+  S.air = false;
+  const errS = Math.abs(S.spin - nearest(S.spin, Math.PI)), errF = Math.abs(S.flip - nearest(S.flip, TAU));
+  const grabbing = keys.G;
+  spray(rider.position.x, rider.position.y, rider.position.z, 26, 0, 2.5, 0, 4);
+  if (airT > 0.45 && (errS > 0.75 || errF > 0.85)) { crash(errF > 0.85 ? '몸이 거꾸로 착지했어요' : '보드가 옆으로 착지했어요'); return; }
+  if (airT > 0.45 && grabbing && S.grabT > 0.1) { crash('그랩을 놓지 않고 착지했어요'); return; }
+  const deg = Math.round(Math.abs(S.spin) / Math.PI) * 180;
+  const nf = Math.round(Math.abs(S.flip) / TAU);
+  if (airT < 0.45) { S.spin = S.flip = 0; return; }
+  const names = [];
+  if (nf) names.push((nf === 2 ? '더블 ' : nf >= 3 ? '트리플 ' : '') + (S.flip > 0 ? '백플립' : '프런트플립'));
+  if (deg) names.push(String(deg));
+  if (S.grabT > 0.25) names.push(gear === 'board' ? '인디 그랩' : '뮤트 그랩');
+  const isTrick = names.length > 0;
+  if (!isTrick) names.push(airT > 1.4 ? '빅 에어' : '점프');
+  let pts = Math.round(airT * 70 + deg * 1.2 + nf * 600 + S.grabT * 260);
+  pts = Math.round(pts * S.combo / 10) * 10;
+  S.trickPts += pts; S.score += pts; S.landed++;
+  if (pts > S.best.pts) S.best = { name: names.join(' + '), pts };
+  showPop(names.join(' + '), `+${pts.toLocaleString()}점` + (S.combo > 1 ? `  (x${S.combo})` : '') + `  ·  ${airT.toFixed(1)}초 비행`);
+  if (isTrick) S.combo = Math.min(3, S.combo + 0.5);
+  S.spin = 0; S.flip = 0; S.grabT = 0;
+}
+
+function step(dt) {
+  const S = state;
+  if (S.mode !== 'play') return;
+  S.t += dt;
+  const steer = keys.R - keys.L;
+  if (S.crashT > 0) {
+    S.crashT -= dt;
+    S.v = Math.max(0, S.v - 8 * dt);
+    S.s += S.v * dt; S.y = ground(S.x, S.s);
+    if (S.crashT <= 0) { S.crashSpin = 0; S.head = 0; }
+  } else if (!S.air) {
+    // 지면 위
+    const ski = gear === 'ski';
+    S.head += steer * 1.7 * dt;
+    if (!steer) S.head *= 1 - 0.9 * dt;
+    S.head = Math.max(-1.05, Math.min(1.05, S.head));
+    const dx = Math.sin(S.head), ds = Math.cos(S.head), e = 0.6;
+    const sl = (ground(S.x + dx * e, S.s + ds * e) - ground(S.x, S.s)) / e;
+    const tuck = keys.U, brake = keys.D;
+    const k = tuck ? (ski ? 0.0019 : 0.0022) : (ski ? 0.0032 : 0.0036);
+    let a = -G * sl / Math.sqrt(1 + sl * sl) - k * S.v * S.v - 0.045 * G - Math.abs(S.head) * 1.3 * (S.v > 8 ? 1 : 0) - (brake ? 9 : 0);
+    if (S.s > FIN) a -= 6;
+    S.v = Math.max(S.s > FIN ? 0 : 3, Math.min(ski ? 31 : 29, S.v + a * dt));
+    let nx = S.x + dx * S.v * dt, ns = S.s + ds * S.v * dt;
+    if (Math.abs(nx) > HALF) { nx = Math.sign(nx) * HALF; S.head *= -0.3; S.v *= 0.985; }
+    const gn = ground(nx, ns);
+    const kk = kickAt(nx, ns);
+    if (kk) { S.onKickT = S.t; S.kick = kk[0]; }
+    const yPred = S.y + S.vy * dt - 0.5 * G * dt * dt;
+    // 점프대 앞이 아니면 바로 점프, 점프대 위면 끝에서 뛰도록 기다림
+    let pop = 0;
+    if (S.t - jumpAt < 0.2 && jumpAt > S.lastJump) {
+      if (!kk) { pop = 3.6; S.lastJump = jumpAt; }
+    }
+    const leftKick = S.t - S.onKickT < 0.05 && !kk && ns > S.kick?.lip - 0.5;
+    if (leftKick && S.t - jumpAt < 0.3 && jumpAt > S.lastJump) { pop = 3.0; S.lastJump = jumpAt; showPop('타이밍 굿!', '점프대 끝에서 뛰었어요'); }
+    S.x = nx; S.s = ns;
+    if (pop || yPred > gn + 0.06) {
+      S.air = true; S.airT = 0; S.spin = 0; S.flip = 0; S.grabT = 0;
+      S.y = Math.max(yPred, gn); S.vy = Math.max(S.vy, (gn - S.y) / dt) + pop;
+      if (pop) S.vy = Math.max(S.vy, pop);
+      S.fromKick = leftKick;
+    } else {
+      S.vy = (gn - S.y) / dt; S.y = gn;
+    }
+    S.pitch += (Math.atan(sl) - S.pitch) * Math.min(1, dt * 14);
+    S.roll += (-steer * 0.4 * Math.min(1, S.v / 15) - S.roll) * Math.min(1, dt * 8);
+    if ((steer || brake) && S.v > 6) spray(rider.position.x, rider.position.y, rider.position.z, 2, -dx * 2 + steer * 3, 1.5, ds * 2, 2);
+    // 나무
+    for (const o of OBST) if (!o.hit && Math.abs(o.s - S.s) < 1.2 && Math.abs(o.x - S.x) < o.r) { o.hit = true; crash('전나무에 부딪혔어요'); break; }
+  } else {
+    // 공중
+    S.airT += dt;
+    S.x += Math.sin(S.head) * S.v * dt; S.s += Math.cos(S.head) * S.v * dt;
+    if (Math.abs(S.x) > HALF) { S.x = Math.sign(S.x) * HALF; S.head *= -0.3; }
+    S.vy -= G * dt; S.y += S.vy * dt;
+    const spinRate = gear === 'board' ? 7.2 : 6.2, flipRate = 5.4;
+    const fl = keys.D - keys.U;
+    if (steer) S.spin += steer * spinRate * dt;
+    else { const t = nearest(S.spin, Math.PI); if (Math.abs(S.spin - t) < 0.6) S.spin += (t - S.spin) * Math.min(1, dt * 6); }
+    if (fl) S.flip += fl * flipRate * dt;
+    else { const t = nearest(S.flip, TAU); if (Math.abs(S.flip - t) < 0.9) S.flip += (t - S.flip) * Math.min(1, dt * 5); }
+    if (keys.G) S.grabT += dt;
+    S.pitch += (Math.atan2(S.vy, S.v) * 0.5 - S.pitch) * Math.min(1, dt * 3);
+    S.roll *= 1 - dt * 4;
+    const gn = ground(S.x, S.s);
+    if (S.y <= gn) {
+      const sl = (ground(S.x + Math.sin(S.head) * 0.5, S.s + Math.cos(S.head) * 0.5) - gn) / 0.5;
+      S.y = gn; S.vy = S.v * sl; land();
+    }
+  }
+  // 게이트
+  for (const g of GATES) if (!g.done && S.s >= g.s) {
+    g.done = true;
+    if (Math.abs(S.x - g.x) < g.w / 2 && S.crashT <= 0) { S.gates++; S.gatePts += 100; S.score += 100; }
+  }
+  if (!S.finished && S.s >= FIN) finish();
+}
+
+function finish() {
+  const S = state; S.finished = true;
+  const timeBonus = Math.max(0, Math.round((100 - S.t) * 20));
+  S.score += timeBonus;
+  const key = 'skijump-best-' + gear;
+  const prev = +localStorage.getItem(key) || 0;
+  const isBest = S.score > prev;
+  if (isBest) try { localStorage.setItem(key, S.score); } catch (e) {}
+  setTimeout(() => {
+    S.mode = 'done';
+    $('#eScore').innerHTML = S.score.toLocaleString() + '<small>최종 점수' + (isBest ? ' · 🎉 내 최고 기록!' : '') + '</small>';
+    const r = S.score >= 14000 ? '🏆 설산의 전설' : S.score >= 9000 ? '🥇 공중 곡예사' : S.score >= 5000 ? '🥈 점프 유망주' : S.score >= 2500 ? '🥉 눈밭 탐험가' : '⛄ 초보 스키어';
+    $('#eRank').textContent = r;
+    const li = (a, b) => `<li><span>${a}</span><b>${b}</b></li>`;
+    $('#eList').innerHTML = li('공중 기술', S.trickPts.toLocaleString() + '점')
+      + li('깃발 게이트', `${S.gates}/${GATES.length}개 · ${S.gatePts.toLocaleString()}점`)
+      + li('기록 ' + S.t.toFixed(1) + '초', '+' + timeBonus.toLocaleString() + '점')
+      + li('최고 기술', S.best.name ? `${S.best.name} (${S.best.pts.toLocaleString()})` : '없음')
+      + li('넘어진 횟수', S.crashes + '번')
+      + li('이전 최고 기록 (' + (gear === 'board' ? '보드' : '스키') + ')', prev ? prev.toLocaleString() + '점' : '없음');
+    $('#ovEnd').hidden = false;
+  }, 1600);
+  showPop('결승선 통과!', `기록 ${S.t.toFixed(1)}초`);
+}
+
+/* ---------- 화면 갱신 ---------- */
+const camPos = new THREE.Vector3(0, 8, 18), camLook = new THREE.Vector3();
+function toggleCam() { camMode = (camMode + 1) % 3; }
+$('#bCam').onclick = toggleCam;
+$('#bFull').onclick = () => { if (document.fullscreenElement) document.exitFullscreen(); else box.requestFullscreen?.().catch(() => {}); };
+
+function updateRider(dt) {
+  const S = state;
+  rider.position.set(S.x, S.y, -S.s);
+  rider.rotation.set(0, -S.head, 0);
+  tilt.rotation.set(S.pitch, 0, S.roll);
+  if (S.crashT > 0) { trick.rotation.x += S.crashSpin * dt; trick.rotation.z += S.crashSpin * 0.6 * dt; }
+  else { trick.rotation.order = 'YXZ'; trick.rotation.set(S.flip, -S.spin, 0); }
+  const tuck = !S.air && keys.U, grab = S.air && keys.G;
+  const crouch = grab ? 0.45 : tuck ? 0.6 : S.air ? 0.3 : 0.18;
+  const cr = (parts.crouch ?? 0) + (crouch - (parts.crouch ?? 0)) * Math.min(1, dt * 12); parts.crouch = cr;
+  for (const sx of [-1, 1]) {
+    const leg = parts['leg' + sx]; leg.scale.y = 1 - cr * 0.45; leg.position.y = 0.95 * (1 - cr * 0.45);
+    const arm = parts['arm' + sx];
+    if (grab && sx === 1) { arm.rotation.set(0.2, 0, -0.1 - cr * 0.6); arm.rotation.x = 1.0; }
+    else arm.rotation.set(tuck ? -0.9 : 0.15, 0, sx * (tuck ? 0.15 : 0.35 + (S.air ? 0.4 : 0)));
+  }
+  parts.torso.position.y = 0.95 * (1 - cr * 0.45);
+  parts.torso.rotation.x = -cr * 0.9;
+}
+function updateCam(dt) {
+  const S = state, p = rider.position;
+  const dir = new THREE.Vector3(Math.sin(S.head * 0.6), 0, -Math.cos(S.head * 0.6));
+  let tp, tl;
+  if (state.mode === 'menu') {
+    const a = clock * 0.25;
+    tp = new THREE.Vector3(p.x + Math.sin(a) * 9, p.y + 3.2, p.z + Math.cos(a) * 9); tl = p.clone().add(new THREE.Vector3(0, 1.2, 0));
+  } else if (camMode === 1) { // 옆에서
+    tp = new THREE.Vector3(p.x + 15, p.y + 2.5, p.z - 3); tl = p.clone().add(new THREE.Vector3(0, 1, -4));
+  } else if (camMode === 2) { // 가까이
+    tp = p.clone().addScaledVector(dir, -4.5).add(new THREE.Vector3(0, 2.0, 0)); tl = p.clone().addScaledVector(dir, 4).add(new THREE.Vector3(0, 1, 0));
+  } else {
+    tp = p.clone().addScaledVector(dir, -9).add(new THREE.Vector3(0, 4.2, 0)); tl = p.clone().addScaledVector(dir, 7).add(new THREE.Vector3(0, 0.5, 0));
+  }
+  const gy = ground(tp.x, -tp.z) + 1.2; if (tp.y < gy) tp.y = gy;
+  const k = state.mode === 'menu' ? 1 : 1 - Math.exp(-dt * 6);
+  camPos.lerp(tp, k); camLook.lerp(tl, state.mode === 'menu' ? 1 : 1 - Math.exp(-dt * 10));
+  camera.position.copy(camPos); camera.lookAt(camLook);
+  scene.userData.sky.position.copy(camera.position);
+  sun.position.copy(p).add(SUN_OFF); sun.target.position.copy(p);
+}
+function updateHud() {
+  const S = state;
+  $('#hScore').textContent = (S.score || 0).toLocaleString();
+  $('#hSpeed').firstChild.textContent = Math.round((S.v || 0) * 3.6);
+  $('#hTime').textContent = (S.t || 0).toFixed(1) + '초';
+  $('#hProg').style.width = Math.min(100, Math.max(0, (S.s || 0) / FIN * 100)) + '%';
+  const c = $('#hCombo'); c.hidden = !(S.combo > 1); c.textContent = '콤보 x' + S.combo;
+}
+// 진행 막대에 점프대 표시
+for (const k of KICK) { const sp = document.createElement('span'); sp.style.left = (k.lip / FIN * 100) + '%'; $('#prog').appendChild(sp); }
+
+function resize() {
+  const w = box.clientWidth, h = box.clientHeight;
+  renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = w / h < 1 ? 72 : 60; camera.updateProjectionMatrix();
+}
+new ResizeObserver(resize).observe(box); resize();
+
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now; clock += dt;
+  // 물리는 작은 단계로
+  const n = Math.ceil(dt / 0.008);
+  for (let i = 0; i < n; i++) step(dt / n);
+  updateRider(dt); updateCam(dt); stepParticles(dt);
+  for (const f of flags) f.f.rotation.y = Math.sin(clock * 3 + f.ph) * 0.35;
+  updateHud();
+  renderer.render(scene, camera);
+  if (!window.__pause) requestAnimationFrame(frame);
+}
+
+/* ---------- 시작 ---------- */
+document.querySelectorAll('#pickGear button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('#pickGear button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  gear = b.dataset.v; buildRider(gear);
+});
+function start() { $('#ovStart').hidden = true; $('#ovEnd').hidden = true; reset(); state.lastJump = -9; jumpAt = -9; camPos.copy(rider.position).add(new THREE.Vector3(0, 4, 9)); const r = box.getBoundingClientRect(); if (r.top < 0 || r.bottom > innerHeight) box.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+$('#bStart').onclick = start; $('#bAgain').onclick = () => { $('#ovEnd').hidden = true; $('#ovStart').hidden = false; state.mode = 'menu'; Object.assign(state, { x: 0, s: 0, y: ground(0, 0), head: 0, v: 0, air: false, spin: 0, flip: 0, crashT: 0, score: 0, t: 0, combo: 1 }); };
+buildRider(gear);
+Object.assign(state, { x: 0, s: 0, y: ground(0, 0), head: 0, v: 0, pitch: 0, roll: 0, spin: 0, flip: 0, crashT: 0, score: 0, t: 0, combo: 1 });
+requestAnimationFrame(frame);
+window.__sj = { tick(dt) { clock += dt; step(dt); updateRider(dt); updateCam(dt); stepParticles(dt); updateHud(); }, state, keys, press, step, frame: (t) => frame(t), ground, KICK, GATES, render: () => renderer.render(scene, camera), setCam: m => camMode = m, start, get gear() { return gear; } };
+</script>
+</body>
+</html>
