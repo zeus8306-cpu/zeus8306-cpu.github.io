@@ -647,6 +647,7 @@ function hitKid(k, head, p) {
   showPop(head ? '머리 명중!' : (k.boss ? '대장 아웃!' : '명중!'), `+${pts}점 · ${dist.toFixed(0)}m`);
 }
 function playerHit() {
+  if (S.ducking || S.duck > 0.3) return; // 숙여 있으면 무적
   S.hp--; S.hurt = 0.4; hpHud();
   $('#flash').classList.remove('on'); void $('#flash').offsetWidth; $('#flash').classList.add('on');
   const sp = document.createElement('i'), sz = R(160, 320);
@@ -778,7 +779,7 @@ function step(dt) {
       if (p.z > WALL_Z - 1.2 && b.v.z > 0) {
         if (p.z < 0.4 && p.y < ICE_Y + 0.05 && Math.abs(p.x) < 2.2) { puff(p, 8); gone = true; }
         // 숙여 있으면 벽 뒤로 완전히 숨음: 벽을 넘어오는 눈덩이도 맞지 않고 머리 위로 지나가 부서짐
-        else if (S.duck > 0.45 && p.z > -0.3) { puff(p, 8); gone = true; }
+        else if ((S.ducking || S.duck > 0.3) && p.z > -0.6) { puff(p, 8); gone = true; }
         else if (p.z > -0.2) {
           const eye = camera.position;
           if (Math.abs(p.x - eye.x) < 0.75 && Math.abs(p.y - eye.y) < 0.6 && S.mode === 'play') { playerHit(); gone = true; }
