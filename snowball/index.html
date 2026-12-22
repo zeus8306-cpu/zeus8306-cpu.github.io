@@ -659,6 +659,60 @@ function snowman(x, z) {
 }
 [[-8, -13, 1.3], [7, -15, 1.35], [-14, -21, 1.45], [-4.6, -22.5, 1.4], [14, -25, 1.5], [-7, -29, 1.5], [9, -32, 1.55], [-19, -34, 1.6], [20, -37, 1.6], [-6, -39, 1.6]].forEach(([x, z, r]) => mound(x, z, r));
 [[5.2, -19.5], [-12, -27], [16, -30], [6.2, -36]].forEach(([x, z]) => snowman(x, z));
+// 도로 가운데 바리케이드: 노랑·검정 빗금을 칠한 쇠파이프 틀. 파이프에 맞은 눈은 부서지고 사이로는 지나감
+const BAR_MAT = leafMatOf({ solid: true, map: (() => {
+  const n = 256, c = document.createElement('canvas'); c.width = c.height = n; const x = c.getContext('2d'), im = x.createImageData(n, n);
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { // 가로로 한 바퀴, 세로로 한 칸 반복되는 빗금 + 때·벗겨진 칠·녹
+    const u = i / n, v = j / n, w = Math.cos(u * TAU), q = Math.sin(u * TAU), e = 0.02 * (fbm(w * 5 + 9, q * 5 + v * 9, 2) - 0.5), s = (u + v + e) % 1, yel = sstep(0, 0.012, s) * sstep(0.5, 0.488, s);
+    const g = fbm(w * 2 + 4, q * 2 + Math.sin(v * TAU) * 2, 4), chip = sstep(0.66, 0.7, fbm(w * 6 + 20, q * 6 + Math.sin(v * TAU) * 7 + Math.cos(v * TAU) * 7, 3)), d = 0.62 + g * 0.6, k = (j * n + i) * 4;
+    const P = [30 + 194 * yel, 30 + 132 * yel, 31 - 8 * yel], r = [104, 66, 42];
+    for (let m = 0; m < 3; m++) im.data[k + m] = (P[m] * (1 - chip) + r[m] * chip) * d; im.data[k + 3] = 255; }
+  x.putImageData(im, 0, 0); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; })() });
+function barricade(x, z, W, rot) {
+  const segs = [], geo = [], spikes = [], w = W / 2, up = new THREE.Vector3(0, 1, 0);
+  const pipe = (ax, ay, az, bx, by, bz, r, out = geo) => {
+    const a = new THREE.Vector3(ax, ay, az), b = new THREE.Vector3(bx, by, bz), d = b.clone().sub(a), L = d.length(), g = new THREE.CylinderGeometry(r, r, L, isTouch ? 9 : 14, Math.max(1, Math.round(L / 0.3))), uv = g.attributes.uv;
+    for (let i = 0; i < uv.count; i++) uv.setY(i, uv.getY(i) * Math.max(1, L / 0.46)); g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(up, d.normalize())); g.translate((ax + bx) / 2, (ay + by) / 2, (az + bz) / 2);
+    out.push(g); if (out === geo) segs.push([a, b, r]); };
+  const n = Math.max(2, Math.round(W / 1.15));
+  for (const s of [-0.3, 0.3]) {
+    pipe(-w - 0.1, 1.06, s, w + 0.1, 1.06, s, 0.068); pipe(-w - 0.1, 0.3, s, w + 0.1, 0.3, s, 0.058);
+    for (let i = 0; i <= n; i++) if (i === 0 || i === n) pipe(-w + W * i / n, 0, s, -w + W * i / n, 1.06, s, 0.058);
+  }
+  for (let i = 0; i < n; i++) { const a = -w + W * i / n, b = a + W / n; pipe(a + 0.03, 0.34, 0.3, b - 0.03, 1.02, 0.3, 0.042); pipe(a + 0.03, 1.02, 0.27, b - 0.03, 0.34, 0.27, 0.042); }
+  for (const e of [-w, w]) { pipe(e, 1.06, -0.36, e, 1.06, 0.36, 0.058); pipe(e, 0.3, -0.36, e, 0.3, 0.36, 0.05); pipe(e, 0.05, -0.62, e, 0.05, 0.62, 0.055); pipe(e, 0.34, -0.28, e, 1.02, 0.28, 0.038); }
+  for (let i = 0; i <= W / 0.2; i++) { const a = -w + i * 0.2; pipe(a, 0.3, 0.33, a + 0.02, 0.2, 0.52, 0.014, spikes); pipe(a + 0.02, 0.2, 0.52, a + 0.03, 0.02, 0.58, 0.012, spikes); }
+  const y = fieldH(x, z), G = new THREE.Group(); G.position.set(x, y, z); G.rotation.y = rot;
+  const add = (g, m) => { const o = new THREE.Mesh(g, m); o.castShadow = o.receiveShadow = true; G.add(o); };
+  add(merge2(geo), BAR_MAT); add(merge2(spikes), leafMatOf({ solid: true, color: '#26262a' }));
+  // 가로 파이프 위에 쌓인 눈과 아래쪽에 밀려 쌓인 눈더미
+  const strip = (y0, z0, L, hw, hh, seed, base) => {
+    const A = Math.round(L * 16), B = 8, P = [], I = [];
+    for (let i = 0; i <= A; i++) for (let j = 0; j <= B; j++) { const a = (i / A - 0.5) * L, q = j / B * Math.PI, end = Math.sqrt(Math.max(0, 1 - Math.pow(Math.abs(i / A * 2 - 1), base ? 4 : 12))), m = end * (base ? 0.45 + 1.1 * vnoise(a * 1.3 + seed, Math.cos(q) + 4) : sstep(0.26, 0.5, vnoise(a * 2.2 + seed, 3)) * (0.7 + 0.6 * vnoise(a * 9 + seed, q)));
+      P.push(a, y0 + Math.sin(q) * hh * m - (base && (j === 0 || j === B) ? 0.12 : 0), z0 + Math.cos(q) * hw * (base ? 0.7 + 0.5 * vnoise(a * 1.7 + seed, q > 1.57 ? 9 : 2) : Math.min(1, m + 0.15))); if (i < A && j < B) { const k = i * (B + 1) + j, l = k + B + 1; I.push(k, k + 1, l, l, k + 1, l + 1); } }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setIndex(I); g.computeVertexNormals(); add(g, lumpMat); };
+  for (const s of [-0.3, 0.3]) strip(1.1, s, W + 0.16, 0.07, 0.075, x * 3 + s * 9 + z, false);
+  strip(-0.04, -0.12, W + 0.9, 0.72, 0.36, x + z, true);
+  scene.add(G); COVERS.push({ x, z, r: w, h: 0.32, rz: 0.75, kind: 'bar', taken: null, segs, y, c: Math.cos(rot), s: Math.sin(rot) });
+}
+const barLocal = (c, x, z) => [(x - c.x) * c.c - (z - c.z) * c.s, (x - c.x) * c.s + (z - c.z) * c.c];
+const barL = new THREE.Line3(), barP = new THREE.Vector3(), barQ = new THREE.Vector3();
+function barHit(c, p) {
+  const [lx, lz] = barLocal(c, p.x, p.z), ly = p.y - c.y; if (Math.abs(lx) > c.r + 0.4 || Math.abs(lz) > 0.8 || ly > 1.3) return 0;
+  if (ly < c.h * Math.sqrt(Math.max(0, 1 - lz * lz / 0.6))) return 1;
+  barP.set(lx, ly, lz); for (const [a, b, r] of c.segs) if (barL.set(a, b).closestPointToPoint(barP, true, barQ).distanceTo(barP) < r + 0.075) return 2;
+  return 0;
+}
+// 달려오는 아이가 바리케이드를 뚫지 않고 옆으로 돌아가게 함
+function around(k) {
+  for (const c of COVERS) if (c.kind === 'bar') {
+    const [ax, az] = barLocal(c, k.x, k.z), [bx, bz] = barLocal(c, k.tx, k.tz); if (az * bz >= 0) continue;
+    const q = ax + (bx - ax) * az / (az - bz), lim = c.r + 0.55; if (Math.abs(q) > lim) continue;
+    const ex = (q < 0 ? -1 : 1) * (lim + 0.35), ez = Math.sign(az) * (Math.abs(ax) < c.r + 0.35 ? 0.95 : -0.95); return [c.x + ex * c.c + ez * c.s, c.z - ex * c.s + ez * c.c];
+  }
+  return [k.tx, k.tz];
+}
+[[0.8, -11.5, 3.5, 0.07], [-1.5, -18.6, 2.6, -0.14], [3.1, -25.5, 3.1, 0.12]].forEach(b => barricade(...b));
 
 // 눈 요새 전용 가벼운 재질: 화면의 절반을 차지하므로 질감 1번, 구워 둔 그림자 1번만 읽음
 const fortMat = new THREE.ShaderMaterial({
@@ -909,6 +963,7 @@ function tone(f1, f2, dur, type, vol, pan = 0, filt) {
 const SFX = {
   throw: p => { nz(0.26, 'bandpass', 450, 1.1, 0.3 + p * 0.25, 0.25, 2400 + p * 1200); nz(0.06, 'lowpass', 700, 0.7, 0.12, 0.2); },
   thud: (vol, pan) => { nz(0.16, 'lowpass', 520, 0.8, vol, pan); tone(130, 45, 0.14, 'sine', vol * 0.7, pan); nz(0.12, 'bandpass', 2200, 1.5, vol * 0.35, pan); },
+  clang: pan => { tone(R(640, 720), 600, 0.3, 'triangle', 0.09, pan); tone(R(1500, 1650), 1480, 0.18, 'sine', 0.05, pan); nz(0.1, 'lowpass', 900, 0.8, 0.28, pan); },
   hitmark: head => { tone(head ? 2600 : 1900, head ? 2400 : 1800, 0.045, 'square', 0.045); nz(0.04, 'highpass', 4000, 0.7, 0.06); },
   hurt: () => { nz(0.3, 'lowpass', 800, 0.7, 0.7); tone(95, 38, 0.32, 'sine', 0.7); nz(0.25, 'highpass', 2500, 0.7, 0.25);
     if (AU.ctx) { const t = AU.ctx.currentTime, fq = AU.lp.frequency; fq.cancelScheduledValues(t); fq.setValueAtTime(500, t); fq.exponentialRampToValueAtTime(20000, t + 1.1); } },
@@ -1140,6 +1195,7 @@ function step(dt) {
     }
     if (!gone) for (const c of COVERS) {
       const dx = p.x - c.x, dz = p.z - c.z;
+      if (c.kind === 'bar') { const h = barHit(c, p); if (!h) continue; puff(p, 9); if (h === 2) SFX.clang(panOf(p)); else SFX.thud(0.2, panOf(p)); gone = true; break; }
       if (c.kind === 'mound' ? (dx * dx / (c.r * c.r) + dz * dz / (c.rz * c.rz) < 1 && p.y < fieldH(c.x, c.z) + c.h * Math.sqrt(Math.max(0, 1 - dx * dx / (c.r * c.r) - dz * dz / (c.rz * c.rz)))) : (Math.hypot(dx, dz) < 0.75 && p.y < fieldH(c.x, c.z) + c.h)) { puff(p, 8); gone = true; break; }
     }
     if (!gone && p.y < fieldH(p.x, p.z) + 0.05) { puff(p, 7); groundSplat(p); if (b.mine) SFX.thud(Math.max(0.04, 0.3 - p.distanceTo(camera.position) * 0.006), panOf(p)); gone = true; }
@@ -1156,8 +1212,8 @@ function stepKid(k, dt) {
   let cr = 0, bob = 0, L = [0, 0], S_ = [0, 0], A = [0.05, 0.05], Z = [0, 0], F = [-0.25, -0.25], sx = 0, sy = 0, hx = 0, tip = 0, rate = 12;
   const run = (w, amp) => { const p = k.ph * w; for (const i of [0, 1]) { const s = Math.sin(p + i * Math.PI); L[i] = -s * amp - 0.15; S_[i] = 0.25 + Math.max(0, Math.cos(p + i * Math.PI + 0.5)) * 1.25; A[i] = s * amp * 0.85; F[i] = -1.25 - s * 0.25; } bob = Math.abs(Math.sin(p)) * 0.055 - 0.03; sx = 0.24; sy = Math.sin(p) * 0.16; rate = 30; };
   if (k.st === 'run') {
-    const dx = k.tx - k.x, dz = k.tz - k.z, d = Math.hypot(dx, dz);
-    if (d < 0.3) { k.st = 'hide'; k.t = 0; }
+    const [gx, gz] = around(k), dx = gx - k.x, dz = gz - k.z, d = Math.hypot(dx, dz);
+    if (d < 0.3 && gx === k.tx) { k.st = 'hide'; k.t = 0; }
     else { k.x += dx / d * k.spd * dt; k.z += dz / d * k.spd * dt; let q = Math.atan2(dx, dz) - k.g.rotation.y; q = Math.atan2(Math.sin(q), Math.cos(q)); k.g.rotation.y += q * Math.min(1, dt * 10); run(10, 0.85); if (d < 3) sx = 0.5; }
   } else if (k.st === 'hide') {
     cr = 1; k.g.rotation.y = face(); A = [-0.75, -0.65]; F = [-1.3, -1.45 + Math.sin(k.ph * 7) * 0.12]; Z = [0.25, -0.25]; hx = -0.35;
@@ -1354,7 +1410,7 @@ function resize() {
 }
 new ResizeObserver(resize).observe(box); resize();
 let last = performance.now();
-const VER = '20';
+const VER = '21';
 fetch('version.txt?' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : VER).then(v => { v = v.trim(); if (v !== VER && S.mode === 'menu' && !location.search.includes('v=' + v)) location.replace('?v=' + v); }).catch(() => {});
 const perf = { t: 0, n: 0, slow: 0, max: 0 };
 function setDPR(v) { DPR = v; resize(); }
@@ -1390,7 +1446,7 @@ if (!FLAT && !window.__bakeW && S.probe > 13) { setDPR(Math.max(1, Math.min(DPR,
 dropBaked(); await warmUp(); last = performance.now();
 $('#bStart').disabled = false; $('#bStart').textContent = '눈싸움 시작';
 requestAnimationFrame(frame);
-window.__sb = { hitKid, playerHit, stepKid, renderer, scene, S, step, updateView, render, throwBall, start, keys, aimPoint, camera, BALLS, setDuck: v => touchDuck = v };
+window.__sb = { COVERS, barLocal, hitKid, playerHit, stepKid, renderer, scene, S, step, updateView, render, throwBall, start, keys, aimPoint, camera, BALLS, setDuck: v => touchDuck = v };
 </script>
 </body>
 </html>
