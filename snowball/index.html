@@ -65,6 +65,10 @@ h2{font-size:clamp(21px,2.4vw,24px);line-height:1.3;letter-spacing:-.03em;margin
 .pw{position:absolute;left:50%;bottom:64px;width:140px;height:6px;margin-left:-70px;border-radius:4px;background:rgba(255,255,255,.25);overflow:hidden;opacity:0;transition:opacity .15s}
 .pw i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#fff,#ffe14a,#ff8a3d);transform-origin:left;transform:scaleX(0)}
 .pw.on{opacity:1}
+.vig,.frost,.pain{position:absolute;inset:0;pointer-events:none}.frost,.pain{opacity:0;will-change:opacity}
+.vig{background:radial-gradient(ellipse 75% 85% at 50% 50%,transparent 55%,rgba(6,9,14,.32) 100%)}
+.pain{background:radial-gradient(ellipse 62% 68% at 50% 50%,transparent 45%,rgba(120,10,8,.62) 100%)}
+.frost{background:center/100% 100% no-repeat}
 .flash.on{animation:fl .5s ease-out}
 @keyframes fl{0%{opacity:1}100%{opacity:0}}
 .tip{transition:opacity .8s;position:absolute;left:50%;bottom:12px;transform:translateX(-50%);font-size:13px;font-weight:700;background:rgba(15,40,80,.45);padding:5px 12px;border-radius:20px;white-space:nowrap}
@@ -132,6 +136,7 @@ footer a{color:var(--sub)}
 <div class="gbox" id="gbox">
   <canvas id="cv" aria-label="눈싸움 요새 3D 게임 화면"></canvas>
   <div class="splat" id="splat"></div>
+  <div class="vig"></div><div class="frost" id="frost"></div><div class="pain" id="pain"></div>
   <div class="flash" id="flash"></div>
   <div class="hud">
     <div class="bar">
@@ -200,11 +205,6 @@ footer a{color:var(--sub)}
 <script type="module">
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
-import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
-import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
-import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 
 const $ = s => document.querySelector(s);
 const G = 9.8, TAU = Math.PI * 2;
@@ -225,11 +225,15 @@ function ridge(x, y, o = 6) { let s = 0, a = 0.5, f = 1; for (let i = 0; i < o; 
 
 /* ---------- 장면 ---------- */
 const cv = $('#cv'), box = $('#gbox');
-const renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: false, stencil: false, powerPreference: 'high-performance' });
-const DPR_MAX = Math.min(devicePixelRatio, 1.25); let DPR = DPR_MAX; renderer.setPixelRatio(DPR);
+const renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, stencil: true, alpha: false, powerPreference: 'high-performance' });
+const DPR_MAX = Math.min(devicePixelRatio, isTouch ? 1.5 : 1.6); let DPR = DPR_MAX; renderer.setPixelRatio(DPR);
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
-renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.95;
+// 색 보정(대비·채도·푸른 그림자)을 톤매핑 안에 넣어 따로 한 번 더 그리지 않음
+THREE.ShaderChunk.tonemapping_pars_fragment = THREE.ShaderChunk.tonemapping_pars_fragment.replace('vec3 CustomToneMapping( vec3 color ) { return color; }', `vec3 CustomToneMapping( vec3 color ) {
+  vec3 c = pow(ACESFilmicToneMapping(color), vec3(1.0/2.2)); float l = dot(c, vec3(.2126,.7152,.0722));
+  c = mix(vec3(l), c, 1.06); c += (c - .5) * .08; c += vec3(-.012, 0., .02) * (1. - l); return pow(clamp(c, 0., 1.), vec3(2.2)); }`);
+renderer.toneMapping = THREE.CustomToneMapping; renderer.toneMappingExposure = 0.95;
 const scene = new THREE.Scene();
 const FOG = new THREE.Color('#b9c1cb');
 scene.fog = new THREE.FogExp2(FOG, 0.0024);
@@ -260,10 +264,10 @@ async function meshBin(name) {
     g.setAttribute('color', new THREE.BufferAttribute(C, 4, true)); g.setIndex(index); return g;
   };
 }
-let T, KID_BIN, HAND_BIN;
+let T, KID_BIN, KID_LO, HAND_BIN;
 try {
-  const [rock, rockN, snow, snowN, road, roadN, conc, concN, bark, wood, woodN, branch, kb, hb] = await Promise.all([tex('rock', 1), tex('rock_n'), tex('snow', 1), tex('snow_n'), tex('road', 1), tex('road_n'), tex('concrete', 1), tex('concrete_n'), tex('bark', 1), tex('wood', 1), tex('wood_n'), tex('branch', 1), meshBin('kid'), meshBin('hand')]);
-  T = { rock, rockN, snow, snowN, road, roadN, conc, concN, bark, wood, woodN, branch }; KID_BIN = kb; HAND_BIN = hb;
+  const [rock, rockN, snow, snowN, road, roadN, conc, concN, bark, wood, woodN, branch, kb, kl, hb] = await Promise.all([tex('rock', 1), tex('rock_n'), tex('snow', 1), tex('snow_n'), tex('road', 1), tex('road_n'), tex('concrete', 1), tex('concrete_n'), tex('bark', 1), tex('wood', 1), tex('wood_n'), tex('branch', 1), meshBin('kid'), meshBin('kid_lo'), meshBin('hand')]);
+  T = { rock, rockN, snow, snowN, road, roadN, conc, concN, bark, wood, woodN, branch }; KID_BIN = kb; KID_LO = kl; HAND_BIN = hb;
 } catch (e) { $('#bStart').textContent = '불러오지 못했어요. 새로고침해 주세요'; throw e; }
 const SNOW_N = T.snowN;
 
@@ -460,7 +464,7 @@ function treeGeoms(levels, per, cross, H = 10) {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.setIndex(I); return g;
 }
 const leafMat = new THREE.MeshStandardMaterial({ map: T.branch, vertexColors: true, alphaTest: 0.32, side: THREE.DoubleSide, roughness: 0.95, envMapIntensity: 0.9 });
-function softNormals(m, sway) { m.onBeforeCompile = sh => { sh.uniforms.uT = treeU.t; sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', 'vec3 normal=normalize(vNormal); vec3 nonPerturbedNormal=normal;');
+function softNormals(m, sway) { m.onBeforeCompile = sh => { if (sway) sh.fragmentShader = sh.fragmentShader.replace('#include <dithering_fragment>', '#include <dithering_fragment>\ngl_FragColor.a = .5;'); sh.uniforms.uT = treeU.t; sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', 'vec3 normal=normalize(vNormal); vec3 nonPerturbedNormal=normal;');
   if (sway) sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uT;').replace('#include <begin_vertex>', '#include <begin_vertex>\n#ifdef USE_INSTANCING\nfloat sw=uT+instanceMatrix[3].x*.3+instanceMatrix[3].z*.2; transformed.x+=sin(sw*1.1)*.006*transformed.y+sin(sw*2.7+position.z*2.)*.012*length(position.xz); transformed.y+=sin(sw*2.1+position.x*2.)*.014*length(position.xz);\n#endif'); }; m.customProgramCacheKey = () => 'soft' + !!sway; return m; }
 const midMat = leafMat.clone(); midMat.alphaTest = 0.16; softNormals(leafMat, true); softNormals(midMat, false);
 const TREE_N = treeGeoms(isTouch ? 20 : 27, 7, true), TREE_M = treeGeoms(21, 7, false);
@@ -552,6 +556,7 @@ const steelMat = new THREE.MeshStandardMaterial({ color: '#5d6468', roughness: 0
 }
 const SMOKE = [];
 
+const STATIC_END = scene.children.length; // 여기까지가 움직이지 않는 배경
 // 내리는 눈
 const FLAKES = (() => {
   const n = 900, pos = new Float32Array(n * 3), sp = new Float32Array(n);
@@ -584,6 +589,7 @@ function cloud(p, size = 1) {
   c.s.visible = true; c.s.position.copy(p); c.life = c.max = R(0.7, 1.2) * Math.sqrt(size); c.size = size * R(0.6, 1); c.v.set(R(-0.6, 0.6), R(0.3, 0.9), R(-0.6, 0.6)).multiplyScalar(size); c.s.material.rotation = R(0, TAU);
 }
 
+const STATIC_2 = scene.children.length;
 // 숨을 곳: 눈더미와 눈사람
 const COVERS = [];
 function mound(x, z, r) {
@@ -620,10 +626,33 @@ function snowman(x, z) {
 [[-8, -13, 1.3], [7, -15, 1.35], [-14, -21, 1.45], [-4.6, -22.5, 1.4], [14, -25, 1.5], [-7, -29, 1.5], [9, -32, 1.55], [-19, -34, 1.6], [20, -37, 1.6], [-6, -39, 1.6]].forEach(([x, z, r]) => mound(x, z, r));
 [[5.2, -19.5], [-12, -27], [16, -30], [6.2, -36]].forEach(([x, z]) => snowman(x, z));
 
+// 눈 요새 전용 가벼운 재질: 화면의 절반을 차지하므로 질감 1번, 구워 둔 그림자 1번만 읽음
+const fortMat = new THREE.ShaderMaterial({
+  side: THREE.DoubleSide, vertexColors: true, uniforms: { tN: { value: T.snowN }, tS: { value: null }, sm: { value: new THREE.Matrix4() }, sun: { value: SUN }, ssz: { value: 2048 } },
+  vertexShader: `uniform mat4 sm; varying vec2 u; varying vec3 n, tg, bt, cl; varying vec3 sc;
+    void main(){ vec4 w = modelMatrix * vec4(position, 1.); u = uv; n = normal; float a = atan(position.x, ${(-1.0 + 1.9).toFixed(1)} - position.z); tg = vec3(cos(a), 0., sin(a)); bt = normalize(cross(tg, normal)); cl = color;
+      vec4 s = sm * vec4(w.xyz + normal * .035, 1.); sc = s.xyz / s.w; gl_Position = projectionMatrix * viewMatrix * w; }`,
+  fragmentShader: `uniform sampler2D tN, tS; uniform vec3 sun; uniform float ssz; varying vec2 u; varying vec3 n, tg, bt, cl; varying vec3 sc;
+    #include <packing>
+    float sh(vec2 p){ return step(sc.z - .0008, unpackRGBAToDepth(texture2D(tS, p))); }
+    void main(){
+      vec2 m = texture2D(tN, u * .9).xy * 2. - 1., m2 = texture2D(tN, u * .21 + .4).xy * 2. - 1.; vec3 N = normalize(n + tg * (m.x * .5 + m2.x * .35) + bt * (m.y * .5 + m2.y * .35));
+      vec2 q = sc.xy * ssz - .5, f = fract(q), b = (floor(q) + .5) / ssz; float e = 1. / ssz; f = f * f * (3. - 2. * f);
+      float s = mix(mix(sh(b), sh(b + vec2(e, 0.)), f.x), mix(sh(b + vec2(0., e)), sh(b + vec2(e)), f.x), f.y);
+      vec3 alb = mix(vec3(.66, .71, .785), vec3(.78, .80, .84), .5 + m2.x * .8) * cl;
+      vec3 L = mix(vec3(.25, .285, .35), vec3(.44, .50, .60), N.y * .5 + .5) + vec3(1.15, 1.0, .82) * max(dot(N, sun), 0.) * s;
+      gl_FragColor = vec4(alb * L, 1.);
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+    }` });
+function fortGeo(g, R0) { // 둥근 벽을 펼친 좌표
+  const p = g.attributes.position, uv = new Float32Array(p.count * 2); for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = 0.9 - p.getZ(i); uv[i * 2] = Math.atan2(x, z) * 2; uv[i * 2 + 1] = p.getY(i) + Math.hypot(x, z); }
+  g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); if (!g.attributes.color) g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(p.count * 3).fill(0.98), 3)); return g;
+}
 // 눈 요새 벽 (플레이어 앞)
 const ICE_Y = 1.15, WALL_Z = -1.0;
 {
-  const ice = lumpMat.clone(); ice.onBeforeCompile = lumpMat.onBeforeCompile; ice.customProgramCacheKey = () => 'terr-wall'; ice.vertexColors = true;
+  const ice = null;
   const blocks = new THREE.Group();
   for (let row = 0; row < 3; row++) for (let i = -7; i <= 7; i++) {
     const a = (i + (row % 2 ? 0.5 : 0)) * 0.15, r = 2.0;
@@ -638,8 +667,8 @@ const ICE_Y = 1.15, WALL_Z = -1.0;
     const P = new Float32Array(n * 3), N = new Float32Array(n * 3), U = new Float32Array(n * 3); let o = 0;
     for (const g of parts) { P.set(g.attributes.position.array, o * 3); N.set(g.attributes.normal.array, o * 3); U.set(g.attributes.color.array, o * 3); o += g.attributes.position.count; }
     const wg = new THREE.BufferGeometry(); wg.setAttribute('position', new THREE.BufferAttribute(P, 3)); wg.setAttribute('normal', new THREE.BufferAttribute(N, 3)); wg.setAttribute('color', new THREE.BufferAttribute(U, 3)); wg.computeBoundingSphere();
-    const wall = new THREE.Mesh(wg, ice); wall.castShadow = wall.receiveShadow = true; scene.add(wall);
-    const back = new THREE.Mesh(new THREE.CylinderGeometry(2.02, 2.02, 1.15, 40, 1, true, Math.PI - 1.2, 2.4), new THREE.MeshStandardMaterial({ color: '#5f6e84', roughness: 1, side: THREE.DoubleSide })); back.position.set(0, 0.55, WALL_Z + 1.9); back.castShadow = true; scene.add(back); }
+    const wall = new THREE.Mesh(fortGeo(wg), fortMat); wall.castShadow = wall.receiveShadow = true; wall.userData.live = true; scene.add(wall);
+    const back = new THREE.Mesh(new THREE.CylinderGeometry(2.02, 2.02, 1.15, 40, 1, true, Math.PI - 1.2, 2.4), new THREE.MeshStandardMaterial({ color: '#5f6e84', roughness: 1, side: THREE.DoubleSide })); back.position.set(0, 0.55, WALL_Z + 1.9); back.castShadow = true; back.userData.live = true; scene.add(back); }
   // 벽 위에 쌓인 눈과 밑에 쌓인 눈더미: 끊김 없는 한 덩어리
   const ridge2 = (R0, y0, w, h, seed, a1) => {
     const A = 220, B = 18, P = [], I = [];
@@ -647,32 +676,49 @@ const ICE_Y = 1.15, WALL_Z = -1.0;
       const t = j / B * Math.PI, n = 0.72 + 0.62 * vnoise(a * 9 + seed, Math.cos(t) * 1.4 + 3) + 0.2 * (vnoise(a * 34 + seed, t * 4) - 0.5), r = R0 + Math.cos(t) * w * n, y = y0 + Math.sin(t) * h * n - (j === 0 || j === B ? 0.05 : 0);
       P.push(Math.sin(a) * r, y, WALL_Z - Math.cos(a) * r + 1.9); if (i < A && j < B) { const q = i * (B + 1) + j, z = q + B + 1; I.push(q, q + 1, z, z, q + 1, z + 1); } } }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setIndex(I); g.computeVertexNormals();
-    const m = new THREE.Mesh(g, capMat); m.castShadow = m.receiveShadow = true; scene.add(m);
+    const m = new THREE.Mesh(fortGeo(g), fortMat); m.userData.live = true; m.castShadow = m.receiveShadow = true; scene.add(m);
   };
-  const capMat = lumpMat.clone(); capMat.onBeforeCompile = lumpMat.onBeforeCompile; capMat.customProgramCacheKey = lumpMat.customProgramCacheKey; capMat.side = THREE.DoubleSide;
   ridge2(2.0, 1.1, 0.29, 0.11, 3, 2.5); ridge2(1.62, -0.04, 0.34, 0.2, 40, 2.6); ridge2(2.5, -0.06, 0.5, 0.34, 70, 2.9);
 }
+
+const STATIC_3 = scene.children.length;
+const STATICS = scene.children.filter((o, i) => (i < STATIC_END || (i >= STATIC_2 && i < STATIC_3)) && !o.isLight && !o.userData.live);
 
 /* ---------- 아이들 ---------- */
 const LOOKS = [ // 겉옷, 바지, 모자, 살색, 신발, 장갑, 목도리
   ['#2d3d52', '#26282c', '#6d2b26', '#d8a586', '#2b211b', '#1b1c1f', '#6a6558'], ['#6b2420', '#2a2d33', '#24282f', '#cf9a78', '#241d19', '#22262b', '#8a8478'], ['#3d4a34', '#33302b', '#8f7a4e', '#dcae90', '#2d2119', '#2a221c', '#3a2b26'],
   ['#8a5a1e', '#2b3038', '#2f3b4a', '#c98f6c', '#1f1b19', '#1d1f22', '#25303d'], ['#3a3f46', '#1f2126', '#8a3b22', '#e0b498', '#33261c', '#3b1f1c', '#7d7565'], ['#24505a', '#2d2b2a', '#b9b1a0', '#d6a182', '#2a211b', '#1b1c1f', '#7c3028']];
-const KID_GEO = [...LOOKS, ['#1d1f23', '#23262b', '#a3231c', '#cf9a78', '#1c1917', '#8c1f1a', '#a3231c']].map(l => KID_BIN([l[0], l[1], l[2], l[3], l[4], l[5], l[6], '#000', '#d9d2cb', '#24160f', new THREE.Color(l[3]).lerp(new THREE.Color('#a03a34'), 0.5), '#35261c', new THREE.Color(l[3]).lerp(new THREE.Color('#b8483a'), 0.32)], true));
+const KID_GEO = [...LOOKS, ['#1d1f23', '#23262b', '#a3231c', '#cf9a78', '#1c1917', '#8c1f1a', '#a3231c']].map(l => [KID_BIN, KID_LO].map(B => B([l[0], l[1], l[2], l[3], l[4], l[5], l[6], '#000', '#d9d2cb', '#24160f', new THREE.Color(l[3]).lerp(new THREE.Color('#a03a34'), 0.5), '#35261c', new THREE.Color(l[3]).lerp(new THREE.Color('#b8483a'), 0.32)], true)));
 const clothN = SNOW_N.clone(); clothN.repeat.set(5, 5); clothN.needsUpdate = true;
 const kidMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8, normalMap: clothN, normalScale: new THREE.Vector2(0.28, 0.28) });
 const BONES = [[0, .78, 0, -1], [0, .9, 0, 0], [0, 1.3, -.01, 1], [-.18, 1.18, 0, 1], [-.275, .965, -.012, 3], [.18, 1.18, 0, 1], [.275, .965, -.012, 5], [-.1, .77, 0, 0], [-.106, .43, .01, 7], [.1, .77, 0, 0], [.106, .43, .01, 9]];
+const shadowMat = new THREE.ShaderMaterial({
+  uniforms: { gy: { value: 0 }, sun: { value: SUN } }, transparent: true, depthWrite: false, toneMapped: false,
+  stencilWrite: true, stencilRef: 1, stencilFunc: THREE.NotEqualStencilFunc, stencilZPass: THREE.ReplaceStencilOp,
+  vertexShader: `uniform float gy; uniform vec3 sun;
+    #include <common>
+    #include <skinning_pars_vertex>
+    void main(){
+      #include <skinbase_vertex>
+      #include <begin_vertex>
+      #include <skinning_vertex>
+      vec4 w = modelMatrix * vec4(transformed, 1.); w.xyz -= sun * max(0., w.y - gy) / sun.y; w.y = gy;
+      vec4 v = viewMatrix * w; gl_Position = projectionMatrix * v; vec4 n = projectionMatrix * vec4(v.xyz * .955, 1.); gl_Position.z = n.z / n.w * gl_Position.w; }`,
+  fragmentShader: 'void main(){ gl_FragColor = vec4(.09, .13, .22, .46); }' });
 let lookI = 0;
 function dropKid(k) { scene.remove(k.g); k.skel.dispose(); k.warn.material.dispose(); }
 function makeKid(boss) {
   const g = new THREE.Group(), body = new THREE.Group(); g.add(body);
   const b = BONES.map(() => new THREE.Bone()); BONES.forEach(([x, y, z, p], i) => { const q = p < 0 ? [0, 0, 0] : BONES[p]; b[i].position.set(x - q[0], y - q[1], z - q[2]); (p < 0 ? body : b[p]).add(b[i]); });
-  const mesh = new THREE.SkinnedMesh(KID_GEO[boss ? LOOKS.length : lookI++ % LOOKS.length], kidMat); body.add(mesh); body.updateMatrixWorld(true);
-  mesh.bind(new THREE.Skeleton(b)); mesh.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0.8, 0), 1.7); mesh.castShadow = mesh.receiveShadow = true;
+  const geos = KID_GEO[boss ? LOOKS.length : lookI++ % LOOKS.length]; body.updateMatrixWorld(true); const skel = new THREE.Skeleton(b);
+  // 가까이: 세밀한 모델, 멀리: 단순한 모델, 바닥 그림자: 단순한 모델을 햇빛 방향으로 눌러 그림
+  const [mesh, lo, sh] = [[geos[0], kidMat], [geos[1], kidMat], [geos[1], shadowMat]].map(([ge, m]) => { const s = new THREE.SkinnedMesh(ge, m); body.add(s); s.updateMatrixWorld(true); s.bind(skel); s.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0.8, 0), 2.2); return s; });
+  mesh.receiveShadow = lo.receiveShadow = true; sh.renderOrder = -5; sh.frustumCulled = false; sh.onBeforeRender = () => { shadowMat.uniforms.gy.value = g.position.y + 0.05; shadowMat.uniformsNeedUpdate = true; };
   b[2].scale.setScalar(boss ? 1.08 : 1.16);
-  const ball = new THREE.Mesh(lumpy(0.065, 4, 4), snowMat); ball.position.set(0.075, -0.37, 0.085); b[6].add(ball); ball.visible = false; ball.castShadow = true;
+  const ball = new THREE.Mesh(lumpy(0.065, 4, 4), snowMat); ball.position.set(0.075, -0.37, 0.085); b[6].add(ball); ball.visible = false;
   const warn = new THREE.Sprite(new THREE.SpriteMaterial({ map: warnTex, depthTest: false, sizeAttenuation: true })); warn.scale.set(0.3, 0.3, 1); warn.position.y = 2; warn.visible = false; g.add(warn);
   g.scale.setScalar(boss ? 1.28 : R(1.06, 1.16)); scene.add(g);
-  return { g, body, skel: mesh.skeleton, hips: b[0], spine: b[1], head: b[2], arms: [b[3], b[5]], fore: [b[4], b[6]], legs: [b[7], b[9]], shin: [b[8], b[10]], ball, warn, boss, ph: R(0, 9) };
+  return { g, body, skel, mesh, lo, hips: b[0], spine: b[1], head: b[2], arms: [b[3], b[5]], fore: [b[4], b[6]], legs: [b[7], b[9]], shin: [b[8], b[10]], ball, warn, boss, ph: R(0, 9) };
 }
 const warnTex = (() => { // 던지려는 아이 위에 뜨는 작은 붉은 표시
   const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d');
@@ -696,28 +742,26 @@ const BALLS = [];
 const ballGeo = lumpy(0.085, 5, 6);
 const PUFF = [];
 const puffGeo = new THREE.IcosahedronGeometry(1, 1);
-const PUFF_POOL = Array.from({ length: 90 }, () => { const m = new THREE.Mesh(puffGeo, new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.9, transparent: true })); m.visible = false; scene.add(m); return m; });
+const PUFF_N = 90, puffIM = new THREE.InstancedMesh(puffGeo, new THREE.MeshStandardMaterial({ color: '#e9eef5', roughness: 0.9 }), PUFF_N); puffIM.frustumCulled = false; scene.add(puffIM);
+const M4 = new THREE.Matrix4(), M0 = new THREE.Matrix4().makeScale(0, 0, 0); for (let i = 0; i < PUFF_N; i++) puffIM.setMatrixAt(i, M0);
 let puffI = 0;
 function puff(p, n = 10, big = 1) {
   for (let i = 0; i < Math.ceil(n / 5); i++) cloud(p, 0.6 * big + n * 0.04);
   n = Math.ceil(n * 0.7);
   for (let i = 0; i < n; i++) {
-    const m = PUFF_POOL[puffI = (puffI + 1) % PUFF_POOL.length];
-    const old = PUFF.findIndex(f => f.m === m); if (old >= 0) PUFF.splice(old, 1);
-    m.visible = true; m.scale.setScalar(R(0.03, 0.08) * big); m.position.copy(p);
-    PUFF.push({ m, v: new THREE.Vector3(R(-2, 2), R(0.5, 3.2), R(-2, 2)).multiplyScalar(big), life: R(0.4, 0.9) });
+    const s = puffI = (puffI + 1) % PUFF_N, old = PUFF.findIndex(f => f.s === s); if (old >= 0) PUFF.splice(old, 1);
+    PUFF.push({ s, r: R(0.02, 0.06) * big, p: p.clone(), v: new THREE.Vector3(R(-2, 2), R(0.5, 3.2), R(-2, 2)).multiplyScalar(big), life: R(0.4, 0.9) });
   }
 }
-const SPLATS = [];
-const splatGeo = new THREE.CircleGeometry(0.22, 14).rotateX(-Math.PI / 2);
-function groundSplat(p) {
-  const m = new THREE.Mesh(splatGeo, new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.7, transparent: true, opacity: 0.95, polygonOffset: true, polygonOffsetFactor: -2 }));
-  m.position.set(p.x, fieldH(p.x, p.z) + 0.03, p.z); m.scale.set(R(0.8, 1.4), 1, R(0.8, 1.4)); m.rotation.y = R(0, TAU); m.receiveShadow = true; scene.add(m);
-  SPLATS.push({ m, life: 6 }); if (SPLATS.length > 40) { const s = SPLATS.shift(); scene.remove(s.m); s.m.material.dispose(); }
-}
+const SPLATS = [], SPLAT_N = 40; let splatI = 0;
+const splatMat = new THREE.MeshStandardMaterial({ color: '#eef2f8', roughness: 0.8 });
+splatMat.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nvec4 nb = projectionMatrix * vec4(mvPosition.xyz * .955, 1.); gl_Position.z = nb.z / nb.w * gl_Position.w;'); };
+const splatIM = new THREE.InstancedMesh((() => { const g = new THREE.CircleGeometry(0.2, 22).rotateX(-Math.PI / 2), p = g.attributes.position; for (let i = 1; i < p.count; i++) { const k = 0.65 + 0.7 * hash(i % 22, 4); p.setX(i, p.getX(i) * k); p.setZ(i, p.getZ(i) * k); } return g; })(), splatMat, SPLAT_N); splatIM.frustumCulled = false; scene.add(splatIM);
+for (let i = 0; i < SPLAT_N; i++) splatIM.setMatrixAt(i, M0);
+function groundSplat(p) { SPLATS.push({ i: splatI = (splatI + 1) % SPLAT_N, x: p.x, y: fieldH(p.x, p.z) + 0.03, z: p.z, r: R(0.8, 1.4), life: 6 }); if (SPLATS.length > SPLAT_N) SPLATS.shift(); }
 function launch(from, to, flight, mine) {
   const v = new THREE.Vector3().subVectors(to, from).divideScalar(flight); v.y += 0.5 * G * flight;
-  const m = new THREE.Mesh(ballGeo, snowMat); m.castShadow = true; m.position.copy(from); scene.add(m);
+  const m = new THREE.Mesh(ballGeo, snowMat); m.position.copy(from); scene.add(m);
   const b = { m, v, mine, t: 0, life: flight + 2, from: from.clone(), spin: new THREE.Vector3(R(-9, 9), R(-9, 9), R(-9, 9)) };
   BALLS.push(b); return b;
 }
@@ -1012,8 +1056,9 @@ function step(dt) {
     if (gone || b.t > b.life) { scene.remove(b.m); BALLS.splice(i, 1); }
   }
   for (let i = PUFF.length - 1; i >= 0; i--) {
-    const f = PUFF[i]; f.life -= dt; f.v.y -= 7 * dt; f.m.position.addScaledVector(f.v, dt); f.m.material.opacity = Math.max(0, f.life * 1.5);
-    if (f.life <= 0) { f.m.visible = false; PUFF.splice(i, 1); }
+    const f = PUFF[i]; f.life -= dt; f.v.y -= 7 * dt; f.p.addScaledVector(f.v, dt);
+    if (f.life <= 0) { puffIM.setMatrixAt(f.s, M0); PUFF.splice(i, 1); } else { const s = f.r * Math.min(1, f.life * 2.5); puffIM.setMatrixAt(f.s, M4.makeScale(s, s, s).setPosition(f.p)); }
+    puffIM.instanceMatrix.needsUpdate = true;
   }
 }
 function stepKid(k, dt) {
@@ -1067,12 +1112,12 @@ function stepKid(k, dt) {
   k.body.rotation.x = tip; k.body.position.y += (bob - cr * 0.42 - tip * -0.0 + (tip < -1 ? 0.12 : 0) - k.body.position.y) * e; k.hy = k.body.position.y - cr * 0.18;
   k.g.position.set(k.x, fieldH(k.x, k.z) - 0.03, k.z);
   if (k.warn.visible) k.warn.position.y = 1.95 - cr * 0.6;
+  const nearK = k.z * k.z + k.x * k.x < 24 * 24; k.mesh.visible = nearK; k.lo.visible = !nearK;
 }
 
 /* ---------- 그리기 ---------- */
-const hudCache = {};
+const hudCache = {}; let frostV = 0;
 function updateView(dt) {
-  treeU.t.value = clock;
   const shake = S.hurt > 0 ? (Math.random() - 0.5) * S.hurt * 0.12 : 0;
   S.roll = (S.roll || 0) * Math.exp(-dt * 6); S.pain = Math.max(0, (S.pain || 0) - dt * 1.3); S.kick = Math.max(0, (S.kick || 0) - dt * 5);
   const menu = S.mode === 'menu';
@@ -1096,9 +1141,9 @@ function updateView(dt) {
   // 힘 막대와 화면 효과
   const pwOn = !!S.charging; if (pwOn !== hudCache.pw) $('#pw').classList.toggle('on', hudCache.pw = pwOn);
   if (pwOn) $('#pw i').style.transform = `scaleX(${ch.toFixed(3)})`;
-  grade.uniforms.uHurt.value = S.pain || 0;
-  const fz = S.mode === 'play' && S.maxHp ? Math.max(0, 1 - S.hp / S.maxHp) * 0.85 : 0;
-  grade.uniforms.uFrost.value += (fz - grade.uniforms.uFrost.value) * Math.min(1, dt * 2);
+  const pn = (S.pain || 0).toFixed(2); if (pn !== hudCache.pn) $('#pain').style.opacity = hudCache.pn = pn;
+  const fz = S.mode === 'play' && S.maxHp ? Math.max(0, 1 - S.hp / S.maxHp) * 0.85 : 0; frostV += (fz - frostV) * Math.min(1, dt * 2);
+  const fs = frostV.toFixed(2); if (fs !== hudCache.fs) $('#frost').style.opacity = hudCache.fs = fs;
   // 내리는 눈, 굴뚝 연기, 땅 자국
   const fp = FLAKES.pos;
   for (let i = 0; i < FLAKES.n; i++) {
@@ -1120,7 +1165,7 @@ function updateView(dt) {
     c.s.scale.setScalar(c.size * (0.5 + k * 1.6)); c.s.material.opacity = (1 - k) * (1 - k) * 0.7;
   }
   for (const s of SMOKE) { s.t = (s.t + dt) % 6; const k = s.t / 6; s.s.position.set(s.base.x + k * 6 + Math.sin(s.t * 1.3) * 0.6, s.base.y + k * 14, s.base.z - k * 2); s.s.scale.setScalar(1.2 + k * 5); s.s.material.opacity = (1 - k) * 0.6; }
-  for (const s of SPLATS) { s.life -= dt; s.m.material.opacity = Math.min(0.95, s.life / 2); }
+  if (SPLATS.length) { for (const s of SPLATS) { s.life -= dt; const k = s.r * Math.max(0, Math.min(1, s.life)); splatIM.setMatrixAt(s.i, k ? M4.makeScale(k, 1, k).setPosition(s.x, s.y, s.z) : M0); } while (SPLATS.length && SPLATS[0].life <= 0) SPLATS.shift(); splatIM.instanceMatrix.needsUpdate = true; }
   hand.userData.ball.visible = S.ammo > 0 && S.throwAnim < 0.3;
   const sc = (S.score || 0).toLocaleString(), kd = S.mode === 'menu' ? '-' : String((S.toSpawn || 0) + (S.alive || 0));
   if (sc !== hudCache.s) $('#hScore').textContent = hudCache.s = sc;
@@ -1128,55 +1173,94 @@ function updateView(dt) {
   const duckC = S.duck > 0.4; if (duckC !== hudCache.d) { box.style.cursor = (hudCache.d = duckC) ? 'default' : ''; }
   S.kids = S.kids.filter(k => !k.dead);
 }
-/* ---------- 후처리: 번짐 빛, 색 보정, 맞을 때 화면 효과 ---------- */
-const isGL2 = renderer.capabilities.isWebGL2;
-const RT = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: isGL2 ? (isTouch ? 2 : 4) : 0 });
-const composer = new EffectComposer(renderer, RT);
-composer.addPass(new RenderPass(scene, camera));
-const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.13, 0.35, 0.97);
-composer.addPass(bloom);
-composer.addPass(new OutputPass());
-const grade = new ShaderPass({
-  uniforms: { tDiffuse: { value: null }, uTime: { value: 0 }, uHurt: { value: 0 }, uFrost: { value: 0 }, uRes: { value: new THREE.Vector2(1, 1) } },
-  vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
-  fragmentShader: `uniform sampler2D tDiffuse; uniform float uTime, uHurt, uFrost; uniform vec2 uRes; varying vec2 vUv;
-    float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898,78.233))) * 43758.5453); }
-    float n2(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x), mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x), f.y); }
+/* ---------- 배경 한 번만 그리기 ----------
+   서 있는 자리가 늘 같으므로 숲·절벽·건물은 시작할 때 둥근 화면(파노라마)에 고화질로 한 번만 그려 두고,
+   매 프레임에는 그 그림과 거리값만 붙임. 거리값이 있어서 아이들은 바위·나무 뒤로 제대로 가려짐. */
+const PANO = { yaw: 1.88, lo: -0.95, hi: 0.86, eye: new THREE.Vector3(0, 1.62, 0.6) };
+const bgMat = new THREE.ShaderMaterial({
+  uniforms: { tC: { value: null }, tD: { value: null }, uT: { value: 0 }, iv: { value: new THREE.Matrix4() }, vp: { value: new THREE.Matrix4() } },
+  depthFunc: THREE.AlwaysDepth, toneMapped: false, fog: false,
+  vertexShader: 'uniform mat4 iv; varying vec3 d; void main(){ gl_Position = vec4(position.xy, 0., 1.); vec4 q = iv * vec4(position.xy, 1., 1.); d = q.xyz / q.w; }',
+  fragmentShader: `uniform sampler2D tC, tD; uniform float uT; uniform mat4 vp; varying vec3 d;
     void main(){
-      vec2 c = vUv - 0.5; float r = length(c * vec2(uRes.x/uRes.y, 1.0));
-      float ca = 0.0012 + uHurt * 0.007;
-      vec3 col = vec3(texture2D(tDiffuse, vUv + c*ca).r, texture2D(tDiffuse, vUv).g, texture2D(tDiffuse, vUv - c*ca).b);
-      // 영화 같은 대비, 그림자는 살짝 푸르게
-      float l = dot(col, vec3(0.2126,0.7152,0.0722));
-      col = mix(vec3(l), col, 1.06);
-      col = col + (col - 0.5) * 0.08;
-      col += vec3(-0.012, 0.0, 0.02) * (1.0 - l);
-      // 가장자리 어둡게
-      col *= 1.0 - smoothstep(0.55, 1.15, r) * 0.26;
-      // 맞으면 가장자리가 붉게
-      col = mix(col, vec3(0.55,0.05,0.04), smoothstep(0.3, 0.95, r) * uHurt * 0.55);
-      // 체력이 낮으면 화면 가장자리에 서리
-      float fr = n2(vUv * uRes / 90.0) * 0.7 + n2(vUv * uRes / 3.0) * 0.3;
-      float fm = smoothstep(1.0 - uFrost * 0.35, 1.25 - uFrost * 0.3, r + fr * 0.18) * uFrost;
-      col = mix(col, vec3(0.9, 0.95, 1.0) + (n2(vUv * uRes / 2.0) - 0.5) * 0.12, fm * 0.6);
-      // 필름 입자
-      col += (h(vUv * uRes + fract(uTime) * 91.7) - 0.5) * 0.028;
-      gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
+      float h = length(d.xz), a = atan(d.x, -d.z), tp = d.y / h;
+      vec2 uv = vec2(a / ${(2 * PANO.yaw).toFixed(4)} + .5, (tp - ${PANO.lo.toFixed(4)}) / ${(PANO.hi - PANO.lo).toFixed(4)});
+      vec4 c = texture2D(tC, uv); float r = texture2D(tD, uv).r;
+      // 가까운 나뭇가지만 바람에 살짝 흔들림
+      vec4 c2 = texture2D(tC, uv + vec2(sin(uT * 1.3 + uv.x * 70.) + .5 * sin(uT * 3.3 + uv.x * 420. + uv.y * 90.), .5 * sin(uT * 2.3 + uv.x * 300.)) * .011 / max(r, 12.));
+      c = mix(c, c2, step(.2, 2. - c.a - c2.a));
+      gl_FragColor = vec4(c.rgb, 1.);
+      vec4 p = vp * vec4(d / h * r, 0.); p += vp[3]; gl_FragDepth = min(p.z / p.w * .5 + .5, .999999);
     }`,
 });
-composer.addPass(grade);
-renderer.shadowMap.autoUpdate = false; let shTick = 0; // 그림자는 두 프레임에 한 번만 새로 그림
-function render() { if (shTick++ % 2 === 0) renderer.shadowMap.needsUpdate = true; grade.uniforms.uTime.value = clock; composer.render(); }
+const bgMesh = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), bgMat); bgMesh.frustumCulled = false; bgMesh.renderOrder = -100; bgMesh.visible = false; scene.add(bgMesh);
+const rotM = new THREE.Matrix4();
+function render() {
+  // 시선 방향만 사용 (자리 이동은 요새·손에만 적용)
+  rotM.extractRotation(camera.matrixWorld); bgMat.uniforms.iv.value.copy(rotM).multiply(camera.projectionMatrixInverse);
+  bgMat.uniforms.vp.value.copy(rotM).transpose().premultiply(camera.projectionMatrix); bgMat.uniforms.uT.value = clock;
+  renderer.render(scene, camera);
+}
+// 그래픽카드를 못 쓰는 상태(하드웨어 가속 꺼짐)인지 확인
+const GPU = (() => { const g = renderer.getContext(), e = g.getExtension('WEBGL_debug_renderer_info'); return String(g.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : g.RENDERER)); })(), SOFT = /swiftshader|llvmpipe|softpipe|basic render|software/i.test(GPU);
+async function bakeWorld(size) {
+  const cap = renderer.capabilities.maxTextureSize, W = Math.min(cap, size || window.__bakeW || (SOFT ? 2048 : isTouch ? 4096 : 6144)), H = W / 2, SS = window.__bakeW ? 1.2 : W < 4096 ? 1.1 : isTouch ? 1.5 : 2, n = 24, half = PANO.yaw / n, th = Math.tan(half * 1.02), tv = 0.97;
+  const h = Math.min(cap, Math.round(H * 2 * tv / (PANO.hi - PANO.lo) * SS)), w = Math.ceil(h * th / tv);
+  const strip = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, depthTexture: new THREE.DepthTexture(w, h, THREE.UnsignedIntType) });
+  const col = new THREE.WebGLRenderTarget(W, H, { generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, depthBuffer: false, anisotropy: 2 });
+  const dep = new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, format: THREE.RedFormat, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthBuffer: false });
+  const cam = new THREE.PerspectiveCamera(Math.atan(tv) * 2 * 180 / Math.PI, th / tv, 0.3, 12000); cam.position.copy(PANO.eye);
+  const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)), qs = new THREE.Scene(), qc = new THREE.Camera(); quad.frustumCulled = false; qs.add(quad);
+  const mk = (body, extra = '') => new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, toneMapped: false, blending: THREE.NoBlending,
+    uniforms: { t: { value: strip.texture }, z: { value: strip.depthTexture }, yc: { value: 0 }, toneMappingExposure: { value: renderer.toneMappingExposure } },
+    vertexShader: 'varying vec2 u; void main(){ u = uv; gl_Position = vec4(position.xy, 0., 1.); }',
+    fragmentShader: `varying vec2 u; uniform sampler2D t; uniform highp sampler2D z; uniform float yc;\n${extra}
+      void main(){ float a = (u.x - .5) * ${(2 * half).toFixed(6)}, tp = mix(${PANO.lo.toFixed(4)}, ${PANO.hi.toFixed(4)}, u.y); vec2 q = vec2(tan(a) / ${th.toFixed(6)}, tp / cos(a) / ${tv}) * .5 + .5; ${body} }` });
+  const mc = mk(`vec2 e = .5 / vec2(${w}., ${h}.); vec4 s = vec4(0.); for (int i = 0; i < 4; i++) { vec4 k = texture2D(t, q + e * vec2(i < 2 ? -1. : 1., (i == 0 || i == 2) ? -1. : 1.)); s += vec4(sRGBTransferOETF(vec4(CustomToneMapping(k.rgb), 1.)).rgb, k.a); } gl_FragColor = s * .25;`, THREE.ShaderChunk.tonemapping_pars_fragment.replace('uniform float toneMappingExposure;', 'uniform float toneMappingExposure;'));
+  const md = mk('float b = texture2D(z, q).r, v = 2. * .3 * 12000. / (12000.3 - (b * 2. - 1.) * 11999.7); gl_FragColor = vec4(min(v / cos(a), 12000.), 0., 0., 1.);');
+  // 움직이는 것은 숨기고 그림자를 먼저 한 번 만든 뒤 배경을 24조각으로 나눠 그림
+  const hide = scene.children.filter(o => !o.isLight && !STATICS.includes(o)), was = hide.map(o => o.visible), auto = renderer.autoClear;
+  hide.forEach(o => { if (!o.userData.live) o.visible = false; }); renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true;
+  fortMat.visible = false; renderer.setRenderTarget(strip); renderer.render(scene, cam); hide.forEach(o => o.visible = false); fortMat.visible = true; fortMat.uniforms.tS.value = sun.shadow.map.texture; fortMat.uniforms.sm.value.copy(sun.shadow.matrix); fortMat.uniforms.ssz.value = sun.shadow.mapSize.x;
+  const done = () => renderer.getContext().readPixels(0, 0, 1, 1, renderer.getContext().RGBA, renderer.getContext().UNSIGNED_BYTE, new Uint8Array(4)); let t0 = 0;
+  for (let i = 0; i < n; i++) {
+    const yc = -PANO.yaw + half * (2 * i + 1); cam.rotation.set(0, -yc, 0); cam.updateMatrixWorld();
+    renderer.setRenderTarget(strip); renderer.clear(); renderer.render(scene, cam);
+    const x0 = Math.round(i * W / n), x1 = Math.round((i + 1) * W / n); renderer.autoClear = false;
+    for (const [rt, m] of [[col, mc], [dep, md]]) { rt.viewport.set(x0, 0, x1 - x0, H); rt.scissor.set(x0, 0, x1 - x0, H); rt.scissorTest = true; quad.material = m; if (i < n - 1) rt.texture.generateMipmaps = false; else rt.texture.generateMipmaps = rt === col; renderer.setRenderTarget(rt); renderer.render(qs, qc); }
+    renderer.autoClear = auto;
+    // 그래픽 성능을 재서 너무 오래 걸릴 것 같으면 크기를 줄여 다시
+    if (i < 3) { renderer.setRenderTarget(col); done(); if (i === 0) t0 = performance.now(); }
+    if (i === 2 && !window.__bakeW && W > 2048 && (performance.now() - t0) / 2 * n > 7000) { renderer.setRenderTarget(null); hide.forEach((o, k) => o.visible = was[k]); strip.depthTexture.dispose(); for (const r of [strip, col, dep, mc, md]) r.dispose(); return bakeWorld(W > 4096 ? 4096 : 2048); }
+    $('#bStart').textContent = '설산을 그리는 중… ' + Math.round((i + 1) / n * 100) + '%'; await new Promise(r => setTimeout(r));
+  }
+  renderer.setRenderTarget(null); hide.forEach((o, i) => o.visible = was[i]);
+  if (PANO.col) { PANO.col.dispose(); PANO.dep.dispose(); } PANO.col = col; PANO.dep = dep; bgMat.uniforms.tC.value = col.texture; bgMat.uniforms.tD.value = dep.texture; bgMesh.visible = true;
+  strip.depthTexture.dispose(); strip.dispose(); mc.dispose(); md.dispose();
+  // 다 그린 배경 모형은 메모리에서 내림
+  for (const o of STATICS) { scene.remove(o); o.traverse(c => { c.geometry?.dispose(); if (c.material && ![snowMat, lumpMat].includes(c.material)) c.material.dispose(); }); }
+}
+// 처음 던지거나 맞힐 때 멈칫하지 않도록 모든 그림 프로그램과 질감을 미리 준비
+async function warmUp() {
+  const k = makeKid(false), b = new THREE.Mesh(ballGeo, snowMat); k.g.position.set(0, 0, -12); b.position.set(0, 1.5, -5); k.ball.visible = k.warn.visible = hand2.visible = true; scene.add(b);
+  const c = CLOUDS[0].s; c.visible = true; c.position.set(0, 1, -8); puffIM.setMatrixAt(0, M4.makeScale(0.01, 0.01, 0.01).setPosition(0, 1, -5)); splatIM.setMatrixAt(0, M4.makeScale(0.01, 1, 0.01).setPosition(0, 0, -6)); puffIM.instanceMatrix.needsUpdate = splatIM.instanceMatrix.needsUpdate = true;
+  for (const pair of KID_GEO) { k.mesh.geometry = pair[0]; k.lo.geometry = pair[1]; k.mesh.visible = k.lo.visible = true; camera.updateMatrixWorld(); render(); await new Promise(r => setTimeout(r)); }
+  puffIM.setMatrixAt(0, M0); splatIM.setMatrixAt(0, M0); c.visible = false; scene.remove(b); dropKid(k);
+}
+cv.addEventListener('webglcontextlost', e => e.preventDefault()); cv.addEventListener('webglcontextrestored', () => location.reload());
+{ // 체력이 낮을 때 가장자리 서리 그림
+  const c = document.createElement('canvas'); c.width = 480; c.height = 270; const x = c.getContext('2d'), im = x.createImageData(480, 270);
+  for (let j = 0; j < 270; j++) for (let i = 0; i < 480; i++) { const u = (i / 480 - 0.5) * 1.78, v = j / 270 - 0.5, r = Math.hypot(u, v * 1.25), f = fbm(i / 30, j / 30, 5), g = sstep(0.66, 1.12, r + f * 0.42), k = (j * 480 + i) * 4; im.data[k] = 226; im.data[k + 1] = 236; im.data[k + 2] = 248; im.data[k + 3] = 200 * g * (0.65 + 0.7 * (hash(i, j) - 0.3)); }
+  x.putImageData(im, 0, 0); $('#frost').style.backgroundImage = `url(${c.toDataURL()})`;
+}
 function resize() {
   const w = box.clientWidth, h = box.clientHeight; renderer.setSize(w, h, false); boxRect = box.getBoundingClientRect();
-  composer.setPixelRatio(DPR); composer.setSize(w, h); grade.uniforms.uRes.value.set(w * DPR, h * DPR);
   camera.aspect = w / h; camera.fov = w / h < 1 ? 68 : 50; camera.updateProjectionMatrix();
 }
 new ResizeObserver(resize).observe(box); resize();
 let last = performance.now();
-const perf = { t: 0, n: 0, good: 0, drops: 0 };
+const perf = { t: 0, n: 0, slow: 0, max: 0 };
 function setDPR(v) { DPR = v; renderer.setPixelRatio(DPR); resize(); }
-function setSamples(n) { if (!n) perf.drops++; for (const rt of [composer.renderTarget1, composer.renderTarget2]) { rt.samples = n; rt.dispose(); } RT.samples = n; }
 let fpsEl = null;
 function toggleFps() { if (fpsEl) { fpsEl.remove(); fpsEl = null; return; } fpsEl = document.createElement('div'); fpsEl.style.cssText = 'position:absolute;left:12px;bottom:12px;font:700 12px/1.4 monospace;color:#fff;background:rgba(0,0,0,.45);padding:3px 8px;border-radius:6px;pointer-events:none'; fpsEl.textContent = '측정 중…'; box.appendChild(fpsEl); }
 if (/[?&]fps/.test(location.search)) toggleFps();
@@ -1185,35 +1269,27 @@ function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
   step(dt); updateView(dt); render();
   // 느린 컴퓨터면 화면 해상도를 조금씩 낮춰 부드럽게
-  perf.t += dt; perf.n++;
-  if (perf.t > 1.2) { const avg = perf.t / perf.n; perf.t = perf.n = 0; perf.fps = Math.round(1 / avg);
-    if (fpsEl) fpsEl.textContent = perf.fps + ' fps · 해상도 ' + DPR.toFixed(2) + ' · 계단방지 ' + RT.samples + (bloom.enabled ? ' · 빛번짐' : '') + (renderer.shadowMap.enabled ? '' : ' · 그림자 끔');
-    if (clock > 2.5) {
-      if (avg > 1 / 50) { // 느리면 하나씩 낮춤: 해상도 → 계단방지 → 빛번짐 → 해상도 더 → 그림자
-        if (DPR > 1) setDPR(Math.max(1, DPR - 0.15));
-        else if (RT.samples > 0) setSamples(0);
-        else if (bloom.enabled) bloom.enabled = false;
-        else if (DPR > 0.6) setDPR(Math.max(0.6, DPR - 0.2));
-        else if (renderer.shadowMap.enabled) { renderer.shadowMap.enabled = false; scene.traverse(o => { if (o.material) o.material.needsUpdate = true; }); }
-        perf.good = 0;
-      } else if (avg < 1 / 58 && ++perf.good > 4) { perf.good = 0;
-        if (DPR < 1) setDPR(Math.min(1, DPR + 0.2));
-        else if (!bloom.enabled) bloom.enabled = true;
-        else if (RT.samples === 0 && isGL2 && perf.drops < 2) setSamples(4);
-        else if (DPR < DPR_MAX) setDPR(Math.min(DPR_MAX, DPR + 0.15)); }
-    } }
+  perf.t += dt; perf.n++; perf.max = Math.max(perf.max, dt);
+  if (perf.t > 1) { const avg = perf.t / perf.n; perf.fps = Math.round(1 / avg);
+    if (fpsEl) fpsEl.textContent = perf.fps + ' fps · 가장 느린 순간 ' + Math.round(perf.max * 1000) + 'ms · 해상도 ' + DPR.toFixed(2) + ' · ' + (SOFT ? '그래픽카드 꺼짐' : GPU.replace(/^ANGLE \(|\)$/g, '').slice(0, 60));
+    perf.t = perf.n = perf.max = 0;
+    // 3초 내내 느릴 때만 낮추고 다시 올리지 않음 (자꾸 바꾸면 그때마다 멈칫함)
+    if (avg > 1 / 52) { if (++perf.slow >= 3 && DPR > 0.75) { perf.slow = 0; setDPR(Math.max(0.75, DPR - 0.25)); } } else perf.slow = 0; }
   if (!window.__pause) requestAnimationFrame(frame);
 }
 document.querySelectorAll('#pickDiff button').forEach(b => b.onclick = () => { document.querySelectorAll('#pickDiff button').forEach(x => x.setAttribute('aria-pressed', x === b)); diff = +b.dataset.v; });
 function start() { auInit(); const tip = $('.tip'); tip.style.opacity = 1; clearTimeout(start.t); start.t = setTimeout(() => tip.style.opacity = 0, 9000); $('#ovStart').hidden = true; $('#ovEnd').hidden = true; newGame(); const r = box.getBoundingClientRect(); if (r.top < 0 || r.bottom > innerHeight) box.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
-$('#bStart').onclick = start; $('#bStart').disabled = false; $('#bStart').textContent = '눈싸움 시작';
+$('#bStart').onclick = start;
 $('#bAgain').onclick = start;
 $('#bFull').onclick = () => { if (document.fullscreenElement) document.exitFullscreen(); else box.requestFullscreen?.().catch(() => {}); };
 // 대기 화면에도 아이 몇 명
 for (let i = 0; i < 3; i++) { const k = makeKid(i === 2); const c = COVERS[[0, 4, 7][i]]; Object.assign(k, { x: c.x + 1.6, z: c.z - 0.6, st: 'idle', t: 0 }); k.g.position.set(k.x, fieldH(k.x, k.z), k.z); k.g.rotation.y = Math.atan2(-k.x, -k.z); S.kids.push(k); }
 ammoHud();
+if (SOFT) { DPR = 0.55; renderer.setPixelRatio(DPR); const w = document.createElement('p'); w.className = 'keys'; w.innerHTML = '⚠️ 브라우저가 그래픽카드를 쓰지 않고 있어 느릴 수 있어요.<br>크롬 설정 → 시스템 → <b>그래픽 가속 사용</b>을 켜고 다시 열어 주세요.'; $('#bStart').after(w); }
+await bakeWorld(); await warmUp(); resize(); last = performance.now();
+$('#bStart').disabled = false; $('#bStart').textContent = '눈싸움 시작';
 requestAnimationFrame(frame);
-window.__sb = { stepKid, renderer, scene, S, step, updateView, render, composer, bloom, setSamples, throwBall, start, keys, aimPoint, camera, BALLS, setDuck: v => touchDuck = v };
+window.__sb = { stepKid, renderer, scene, S, step, updateView, render, throwBall, start, keys, aimPoint, camera, BALLS, setDuck: v => touchDuck = v };
 </script>
 </body>
 </html>
