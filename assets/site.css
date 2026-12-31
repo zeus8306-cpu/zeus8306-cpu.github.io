@@ -44,16 +44,28 @@ button,input,select,textarea{font-family:inherit;letter-spacing:inherit}
 .gnb nav a{color:var(--sub);text-decoration:none;font-weight:600;font-size:15px;padding:8px 13px;white-space:nowrap;border-radius:10px;transition:background .15s,color .15s}
 .gnb nav a:hover{background:var(--fill);color:var(--ink)}
 .gnb nav a[aria-current]{color:var(--ac);font-weight:700;background:var(--soft)}
+/* 정보 ↔ 게임 전환 스위치 (모든 페이지 오른쪽 위) */
+.zone{display:flex;flex:none;padding:3px;border-radius:999px;background:var(--fill2)}
+.zone a{padding:5px 15px;border-radius:999px;font-size:14px;line-height:22px;font-weight:700;color:var(--sub);text-decoration:none;white-space:nowrap}
+.zone a:hover{color:var(--ink)}
+.zone a[aria-current]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(17,24,39,.14)}
+/* 게임 쪽 페이지는 상단 메뉴를 어둡게 해서 정보 쪽과 구분 */
+.gnb-game{--card:#14171d;--fill:#23272f;--fill2:#2a2f39;--ink:#f3f5f8;--sub:#b5bdc8;--ln:#262b34;--ac:#ffc24b;--soft:#2e2818;background:#14171d;color-scheme:dark}
+.gnb-game .gnb-logo::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2314171d' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='2.5' y='6.5' width='19' height='11' rx='5.5'/%3E%3Cpath d='M8 10v4M6 12h4M15.5 12h.01M18 12h.01'/%3E%3C/svg%3E")}
+.gnb-game .zone a[aria-current]{background:var(--ac);color:#14171d}
 @media(max-width:640px){
-  .gnb-in{flex-wrap:wrap;gap:0;padding-top:10px;min-height:0}
-  .gnb nav{margin:0 -20px;padding:6px 14px 8px;width:calc(100% + 40px)}
+  .gnb-in{flex-wrap:wrap;gap:0;padding-top:8px;min-height:0}
+  .zone{margin-left:auto}
+  .zone a{padding-block:4px}
+  .gnb nav{order:3;margin:0 -20px;padding:4px 14px 8px;width:calc(100% + 40px)}
   .gnb nav a{font-size:14.5px;padding:7px 11px}
-  .sfoot{margin-inline:20px}}
+  }
 
 /* 공통 바닥글 */
 .sfoot{max-width:calc(var(--w) - 40px);margin:56px auto 0;padding:28px 0 44px;border-top:1px solid var(--ln);font:14px/1.8 var(--font);color:var(--mut)}
 .sfoot a{color:var(--sub);text-decoration:none}
 .sfoot a:hover{color:var(--ink);text-decoration:underline}
+@media(max-width:640px){.sfoot{margin-inline:20px}}
 
 /* 제목·큰 숫자용 고급 명조 글꼴 (본문은 Pretendard) */
 :root{--serif:"Noto Serif KR","Nanum Myeongjo",serif}
